@@ -13,7 +13,7 @@ window.installPortfolioPickup=({getWorld,canvas,draw,reduced})=>{
  const textMask=document.createElement('canvas');textMask.width=textMask.height=1;const mask=textMask.getContext('2d',{willReadFrequently:true});
  const live=()=>document.documentElement.dataset.heroMotionActive!=='false';
  const blocked=el=>el?.closest('a,button,input,select,textarea,summary,.work-card,.header');
- function size(){ratio=Math.min(devicePixelRatio||1,2);overlay.width=Math.round(innerWidth*ratio);overlay.height=Math.round(innerHeight*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);}
+ function size(){ratio=Math.min(devicePixelRatio||1,innerWidth<=900?1.25:2);overlay.width=Math.round(innerWidth*ratio);overlay.height=Math.round(innerHeight*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);}
  function say(text){status.textContent=text;}
  function label(text,x,y){if(hint.textContent!==text)hint.textContent=text;hint.style.left=clamp(x+20,12,Math.max(12,innerWidth-232))+'px';hint.style.top=clamp(y+18,88,innerHeight-70)+'px';hint.hidden=!text;}
  function point(p){const w=getWorld(),r=canvas.getBoundingClientRect(),q=w.sample(p);return {x:q.x+r.left,y:q.y+r.top};}
@@ -76,12 +76,14 @@ window.installPortfolioPickup=({getWorld,canvas,draw,reduced})=>{
  function paint(){
   ctx.clearRect(0,0,innerWidth,innerHeight);cancelButton.hidden=!held;control.hidden=!live()||(!held&&document.documentElement.dataset.projectLayout!=='overview'&&Number(document.documentElement.dataset.heroCameraX||0)>(getWorld()?.width||innerWidth)*.46);
   const hb=document.querySelector('.work-carousel-heading').getBoundingClientRect().bottom;
+  const mobile=innerWidth<=900,rect=canvas.getBoundingClientRect(),sceneVisible=rect.bottom>110&&rect.top<innerHeight-60;
+  if(mobile&&!held){control.hidden=!sceneVisible||!live();}
+  if(mobile){control.style.top='';control.style.bottom='max(8px, env(safe-area-inset-bottom))';cancelButton.style.top='';cancelButton.style.bottom='max(8px, env(safe-area-inset-bottom))';}
   const overview=document.documentElement.dataset.projectLayout==='overview';
   let mobileTop=overview?hb+8:hb-54;
   if(overview&&hb<82)mobileTop=(document.querySelector('.project-section-note')?.getBoundingClientRect().top||innerHeight)+10;
-  if(innerWidth<=900&&overview&&(mobileTop<82||mobileTop>innerHeight-50)&&!held)control.hidden=true;
   const top=innerWidth<=900&&mobileTop>=82&&mobileTop<innerHeight-50?mobileTop+'px':'';
-  control.style.top=top;control.style.bottom=top?'auto':'';cancelButton.style.top=top;cancelButton.style.bottom=top?'auto':'';
+  if(!mobile){control.style.top=top;control.style.bottom=top?'auto':'';cancelButton.style.top=top;cancelButton.style.bottom=top?'auto':'';}
   if(held){
    const p=held.p,d=held.landing?.point||destination(),r=canvas.getBoundingClientRect(),w=getWorld();
    const gx=d?d.x-w.cameraX+r.left:held.px,gy=d?d.y+r.top:held.py+58*p.scale;

@@ -9,7 +9,7 @@
  const heading=title,headingLines=[...title.querySelectorAll('.project-heading-line')];
  root.dataset.projectLayout='overview';
  const cards=[...work.querySelectorAll('.work-card')],names=cards.map(card=>card.querySelector('h3').textContent);
- const media=matchMedia('(min-width: 1200px) and (min-height: 651px) and (prefers-reduced-motion: no-preference)'),fine=matchMedia('(pointer: fine)');
+ const media=matchMedia('(min-width: 1200px) and (min-height: 651px) and (prefers-reduced-motion: no-preference)'),fine=matchMedia('(pointer: fine)'),mobile=matchMedia('(max-width: 700px), (max-width: 900px) and (pointer: coarse)');
  const position=document.createElement('div');position.className='story-position';position.setAttribute('aria-hidden','true');position.innerHTML='<span class="story-scroll"><span>↓</span>Scroll to explore</span>';stage.append(position);
  let context,split,timeline,trigger,flight,lenis,tick,enabled=false,keyboard=false,frame=0,mode='none';
  function navigation(){
@@ -34,6 +34,7 @@
   body.classList.toggle('name-docked',flight&&timeline?(enabled?timeline.time()>.65:timeline.progress()>.85):scrollY>Math.min(innerHeight*.35,240));
   const phase=enabled&&timeline?Math.min(1,Math.max(0,(timeline.time()-.05)/1.35)):timeline?timeline.progress():Math.min(1,scrollY/Math.max(1,intro.offsetHeight*.9));
   root.dataset.heroSceneProgress=phase.toFixed(5);
+  if(mode==='mobile'){const p=Math.min(1,scrollY/Math.max(1,intro.offsetHeight));intro.style.setProperty('--mobile-title-shift',`${-p*14}px`);intro.style.setProperty('--mobile-orb-shift',`${p*28}px`);}else{intro.style.removeProperty('--mobile-title-shift');intro.style.removeProperty('--mobile-orb-shift');}
   // The crowd shares the orange circle's translation, then follows the gallery floor.
   // Reading the rendered transforms also makes reversing the scroll continuous.
   const cameraX=enabled&&timeline?Math.max(0,-Number(gsap.getProperty(orb,'x')))+Math.max(0,-Number(gsap.getProperty(work,'x'))):0;
@@ -75,7 +76,7 @@
  }
  const allowed=()=>media.matches&&root.dataset.reducedMotion!=='true'&&!keyboard;
  function setup(){
-  const next=allowed(),desired=next?'horizontal':root.dataset.reducedMotion!=='true'&&!keyboard&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'vertical':'static';if(mode===desired){schedule();return;}
+  const next=allowed(),desired=next?'horizontal':root.dataset.reducedMotion!=='true'&&!keyboard&&!matchMedia('(prefers-reduced-motion: reduce)').matches?(mobile.matches?'mobile':'vertical'):'static';if(mode===desired){schedule();return;}
   const focused=document.activeElement,within=enabled&&trigger&&scrollY>trigger.start+200&&scrollY<trigger.end;
   teardown();if(!next){if(within)(focused?.closest('.work-card')||work).scrollIntoView({block:'start',behavior:'instant'});if(desired==='vertical'){verticalFlight();startSmoothing();}mode=desired;schedule();return;}
   enabled=true;mode='horizontal';root.classList.add('horizontal-active');
@@ -120,7 +121,7 @@
  new ResizeObserver(()=>{root.style.setProperty('--header-height',Math.ceil(header.getBoundingClientRect().height)+'px');}).observe(header);
  root.style.setProperty('--header-height',Math.ceil(header.getBoundingClientRect().height)+'px');
  document.addEventListener('keydown',e=>{if(e.key==='Tab'){keyboard=true;setup();}},true);
- document.addEventListener('motionpreference',setup);media.addEventListener('change',setup);
+ document.addEventListener('motionpreference',setup);media.addEventListener('change',setup);mobile.addEventListener('change',setup);
  document.fonts.ready.then(()=>{
   setup();
   if(location.hash&&!go(location.hash)){
@@ -134,7 +135,7 @@
  let opening=null,tween=null,navigationTimer=null;
  function clearOpening(){clearTimeout(navigationTimer);tween?.kill();opening?.remove();opening=null;root.classList.remove('project-is-opening');}
  work.addEventListener('click',e=>{
-  const link=e.target.closest('.work-card>a');if(!link||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||keyboard||root.dataset.reducedMotion==='true'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const link=e.target.closest('.work-card>a');if(!link||mobile.matches||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||keyboard||root.dataset.reducedMotion==='true'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   e.preventDefault();if(opening)return;
   const art=link.querySelector('.work-card-art'),front=art.querySelector('.project-cover')||art,state=Flip.getState(front);opening=document.createElement('div');opening.className='project-opening projects-v17';opening.setAttribute('aria-hidden','true');const clone=art.cloneNode(true);clone.setAttribute('data-flip-id',front.getAttribute('data-flip-id'));opening.append(clone);body.append(opening);root.classList.add('project-is-opening');
   Object.assign(clone.style,{left:'0px',top:'0px',width:'100vw',height:'100vh',borderRadius:'0px'});
@@ -151,6 +152,6 @@
  }
  document.addEventListener('motionpreference',()=>{if(root.dataset.reducedMotion==='true')clearOpening();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)lenis?.stop();else{lenis?.start();lenis?.resize();schedule();}});
- fine.addEventListener('change',()=>{stopSmoothing();if(mode!=='static')startSmoothing();});
+ fine.addEventListener('change',()=>{stopSmoothing();if(mode==='horizontal'||mode==='vertical')startSmoothing();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')clearOpening();});addEventListener('pageshow',clearOpening);addEventListener('pagehide',()=>{clearTimeout(navigationTimer);lenis?.stop();});
 })();

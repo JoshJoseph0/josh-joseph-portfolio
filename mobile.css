@@ -1,0 +1,224 @@
+/* Phone and small-tablet layout. Desktop rules are intentionally untouched. */
+@media screen and (max-width:900px){
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:0}
+  .semi-portfolio,.lab-page{--pad:clamp(16px,5vw,36px)}
+  #main,main,.case-main{min-width:0}
+  img,video{max-width:100%;height:auto}
+  .semi-portfolio .project-overview{padding-inline:var(--pad)}
+  .semi-portfolio .work-carousel-heading{margin-bottom:26px;padding-bottom:12px}
+  .semi-portfolio .project-overview h2{font-size:clamp(74px,18vw,155px);width:100%;line-height:.87;transform:rotate(-2deg);margin:0;letter-spacing:-.035em}
+  .semi-portfolio .project-overview .project-heading-mask{margin:0;padding-bottom:.05em}
+  .semi-portfolio .project-overview .project-heading-line{will-change:auto}
+  .semi-portfolio .project-overview .projects-grid{padding:0 8px;gap:38px 24px}
+  .semi-portfolio .project-overview .work-card:nth-child(n){--tilt:-1.5deg;margin:0;will-change:auto}
+  .semi-portfolio .project-overview .work-card:nth-child(even){--tilt:1.5deg}
+  .semi-portfolio .project-overview .work-card-art{aspect-ratio:1.04;border-radius:10px;will-change:auto}
+  .semi-portfolio .project-overview .work-card-art>.project-cover{border-radius:10px}
+  .semi-portfolio .project-overview .work-card-caption{padding:12px 0 0;gap:5px}
+  .semi-portfolio .project-overview .work-card-caption h3{font-size:25px;line-height:1.12;overflow-wrap:anywhere}
+  .semi-portfolio .project-overview .work-card-caption p{font:400 16px/1.4 "Barlow Condensed",Arial,sans-serif;max-width:none}
+  .semi-portfolio .project-overview .work-card-open{width:44px;height:44px;right:10px;bottom:10px;font-size:24px}
+  .semi-portfolio .project-overview .peek-toggle{margin:2px 0 0;padding:5px 0;min-height:44px;font-size:16px}
+  .semi-portfolio .project-overview .project-peek-note{font-size:16px;line-height:1.2}
+  .semi-portfolio .projects-v17 .work-card>a:active .work-card-art{scale:.985}
+  .semi-portfolio .more-work{padding:48px var(--pad);gap:24px}
+  .semi-portfolio .more-work-heading h2{font-size:clamp(52px,13vw,103px);line-height:.94;transform:rotate(-1deg);margin:0 0 14px}
+  .semi-portfolio .more-work-heading>p:last-child{font-size:20px;line-height:1.45;max-width:40ch}
+  .semi-portfolio .more-work-link{padding:16px 0;min-height:76px}
+  .semi-portfolio .more-work-link small{font:400 16px/1.4 "Barlow Condensed",Arial,sans-serif}
+  .semi-portfolio .more-work-link strong{font-size:clamp(24px,5.5vw,32px);line-height:1.15}
+  .semi-portfolio .about-v6,.semi-portfolio .play-invitation{padding:48px var(--pad)}
+  .semi-portfolio .about-v6 .section-lead h2{font-size:clamp(50px,13vw,100px);line-height:.94}
+  .semi-portfolio .about-v6>div:last-child{padding-top:24px}
+  .semi-portfolio .large-copy{font-size:clamp(25px,5.7vw,34px);line-height:1.25}
+  .semi-portfolio .about-v6>div>p:not(.large-copy),.semi-portfolio .play-invitation>p{font:400 19px/1.55 "Barlow Condensed",Arial,sans-serif;max-width:55ch}
+  .semi-portfolio #cv{font-size:18px;line-height:1.45;margin-top:24px;padding-top:24px}
+  .semi-portfolio .cv-links{gap:4px 18px;margin-top:12px}.semi-portfolio .cv-links a{font-size:16px;min-height:48px}
+  .semi-portfolio .play-invitation h2{font-size:clamp(44px,11.5vw,95px);max-width:100%;margin:0 0 18px;padding-right:24px;line-height:.98}
+  .semi-portfolio .play-invitation h2>span{position:static;display:inline;margin-left:.12em;font-size:.7em}
+  .semi-portfolio .play-invitation>p{margin:0}
+  .semi-portfolio .journey-link{margin-top:24px;min-height:60px;padding-top:12px;font-size:18px}
+  .semi-portfolio footer,.lab-page footer{padding:40px var(--pad) max(24px,env(safe-area-inset-bottom))}
+  .semi-portfolio footer .contact-title,.lab-page footer .contact-title{font-size:clamp(40px,10.5vw,88px);line-height:1.04;margin:0 0 24px;padding-right:25px;overflow-wrap:normal}
+  .semi-portfolio footer .contact-title>span,.lab-page footer .contact-title>span{right:0;font-size:.65em}
+  .footer-bottom{overflow-wrap:anywhere}
+  .footer-bottom a{min-height:44px;font-size:16px}
+  .semi-portfolio::after{display:none} /* avoid a fixed full-page blend layer on phones */
+  html:not(.horizontal-active) .horizontal-stage::before{inset:var(--intro-ground-height,100svh) 0 0}
+  .semi-portfolio .hero-context{max-width:calc(100% - 2 * var(--pad))}
+  .semi-portfolio .hero-life-toggle{min-height:44px;padding:8px 4px;bottom:8px;right:var(--pad)}
+  .semi-portfolio .crowd-move{font-size:15px;min-height:44px}
+  .lab-page .header{backdrop-filter:none;background:#fafafa}
+  .lab-page .lab-intro{padding:32px var(--pad) 20px}
+  .lab-page .lab-intro h1{font-size:clamp(43px,11vw,86px);line-height:1.02;letter-spacing:-.055em;margin:0 0 16px;max-width:100%;overflow-wrap:normal}
+  .lab-page .lab-lead p{font-size:18px;line-height:1.5}
+  .lab-page .world-labs{margin:16px auto 0;padding:0 12px 24px}
+  .lab-page .world-collection{padding:clamp(16px,4vw,32px)!important}
+  .lab-page .world-collection h2,.lab-page .little-heading h2{font-size:clamp(40px,12vw,88px)!important;letter-spacing:-.045em;line-height:.97;overflow-wrap:normal}
+  .lab-page .world-collection header{padding:0 0 20px}
+  .lab-page .world-collection header p{font-size:19px;line-height:1.35}
+  .lab-page .world-collection header a{display:inline-flex;min-height:44px;align-items:center;font-size:16px}
+  .lab-page .world-grid{gap:18px}
+  .lab-page .world-card{padding:10px;min-width:0}
+  .lab-page .world-title{font-size:clamp(24px,6.2vw,33px)!important;line-height:1.07;margin-top:12px}
+  .lab-page .world-desc{font-size:17px;line-height:1.35;margin-bottom:12px}
+  .lab-page .world-actions{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+  .lab-page .world-actions label{grid-column:1/-1;font-size:16px}
+  .lab-page .world-actions input{min-height:44px;min-width:0;touch-action:pan-y}
+  .lab-page .world-actions button{min-height:44px;font-size:16px;white-space:nowrap;padding:8px}
+  .lab-page .world-canvas{touch-action:pan-y;aspect-ratio:1.6}
+  .lab-page .world-state{font-size:14px;line-height:1.4;margin-top:8px}
+  .lab-page .playground-jump{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:19px 0 10px}
+  .lab-page .playground-jump a{font:700 16px/1.15 "Barlow Condensed",Arial,sans-serif;min-height:48px;padding:9px 6px;justify-content:center;text-align:center;white-space:normal}
+  .lab-page .world-motion{min-height:44px;font-size:16px}
+  .lab-page .little-heading{padding:30px var(--pad) 14px}
+  .lab-page .little-heading p{font-size:18px;line-height:1.5}
+  .lab-page .lab-filters,.lab-page .lab-search{padding-inline:var(--pad)}
+  .lab-page .lab-filters button{min-height:44px;padding:10px 13px;font-size:14px}
+  .lab-page .lab-search input{font-size:16px;min-width:0;width:100%}
+  .lab-page .lab-search>div{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+  .lab-page .lab-search>div input{flex:1 1 180px}
+  .lab-page .lab-search button{min-height:44px}
+  .lab-page .lab-grid{padding:12px var(--pad) 44px;gap:28px}
+  .lab-page .lab-card .lab-stage{min-height:290px;padding:20px 15px;border-radius:18px}
+  .lab-page .lab-card .lab-info{padding:12px 2px 0;gap:5px 8px}
+  .lab-page .lab-info h2{font-size:21px;line-height:1.2;overflow-wrap:anywhere}
+  .lab-page .lab-info p{font-size:15px;line-height:1.5}
+  .lab-page .demo{min-width:0;max-width:100%}
+  .lab-page .demo input:not([type=range]):not([type=checkbox]),.lab-page .demo textarea,.lab-page .demo select{font-size:16px}
+  .lab-page .demo button,.lab-page .demo summary{min-height:44px}
+  .lab-page .demo .segmented button{min-width:0;padding-inline:6px;overflow-wrap:anywhere}
+  .lab-page .demo .status{font-size:14px}
+  .lab-page .code-dialog{width:calc(100% - 24px);max-width:none;max-height:calc(100dvh - 24px);border-radius:14px}
+  .lab-page .code-head,.lab-page .code-actions{padding:12px 14px;gap:8px;flex-wrap:wrap}
+  .lab-page .code-head h2{font-size:21px}.lab-page .code-tabs{padding:10px 14px 0}
+  .lab-page .code-dialog pre{margin:10px 14px;padding:14px;max-height:45dvh;font-size:13px;overflow:auto;overscroll-behavior:contain}
+  .lab-page .code-actions button{font-size:14px;min-height:44px}
+  .case-main{padding-inline:clamp(16px,5vw,36px);padding-bottom:42px}
+  .case-main .case-top h1{font-size:clamp(46px,10vw,85px);line-height:.99}
+  .case-main .case-lead{font-size:clamp(18px,4vw,23px);line-height:1.5;max-width:58ch}
+  .case-main .case-top{padding:20px 0 24px}
+  .case-main .case-back{min-height:44px;display:inline-flex;align-items:center;margin-bottom:14px;font-size:18px}
+  .case-main .case-facts dd{line-height:1.5}
+  .case-main .case-index a{display:inline-flex;align-items:center;min-height:44px;padding-right:8px;font-size:15px}
+  .case-main .case-links a,.case-main .case-primary,.case-main .project-read,.case-main .next-project{min-height:44px}
+  .case-main .case-visual .visual-headline{font-size:clamp(34px,9.5vw,82px);line-height:.94;overflow-wrap:normal}
+  .case-main .visual-crft .visual-headline{font-size:clamp(68px,20vw,165px)}
+  .case-main .case-visual{padding:14px;aspect-ratio:1.8;min-height:174px}
+  .case-main .case-visual .visual-headline{max-width:100%}
+  .case-main .visual-plants .visual-headline,.case-main .visual-afterlight .visual-headline,.case-main .visual-voices .visual-headline{max-width:100%}
+  .case-main .case-story p{font-size:17px;line-height:1.65}
+  .case-main .case-story h2,.case-main .case-story h3{font-size:clamp(27px,6.5vw,40px);line-height:1.12}
+  .case-main .case-note{font-size:15px;line-height:1.55}
+  .case-main .case-shots img{width:100%;height:auto;max-height:none}
+  .case-main .case-figure figcaption,.case-main .case-shots figcaption,.case-main .evidence-image figcaption{font-size:14px;line-height:1.5}
+  .case-header{padding:10px clamp(16px,5vw,36px);gap:6px 20px}
+  .case-header nav{gap:5px 12px;justify-content:space-between}
+  .case-header nav a{display:inline-flex;min-height:44px;align-items:center}
+}
+@media screen and (max-width:700px){
+  .semi-portfolio .header{min-height:64px;padding:6px var(--pad);display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+  body.minimal-hero .header .wordmark,body.minimal-hero.name-docked .header .wordmark,body.minimal-hero.name-flight-active .header .wordmark{position:static;width:auto;min-height:44px;line-height:.93;font-size:17px;visibility:visible;opacity:1;pointer-events:auto;color:var(--ink)}
+  body.minimal-hero .header nav,body.minimal-hero.name-flight-active .header nav,body.minimal-hero.name-docked .header nav{padding:0;margin:0;justify-content:space-between;gap:clamp(6px,2vw,15px);font-size:clamp(14px,3.8vw,17px);width:100%;transform:none}
+  body.minimal-hero .header nav a{min-height:48px;white-space:nowrap;padding:12px 0;align-items:center}
+  .semi-portfolio .header::after{display:none}
+  html body.minimal-hero #intro.semi-intro{height:auto;min-height:calc(100svh - var(--header-height,64px));display:flex}
+  body.minimal-hero #intro .semi-scene{min-height:calc(100svh - var(--header-height,64px));height:auto;width:100%;display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,5svh,58px) var(--pad) 68px;gap:clamp(24px,4svh,44px)}
+  body.minimal-hero #intro .semi-copy{position:relative;inset:auto;height:auto;width:100%;display:block;min-height:0;padding:0;z-index:2}
+  body.minimal-hero #intro h1{position:relative;inset:auto;width:100%;max-width:100%;font-size:clamp(62px,23vw,154px);line-height:.92;margin:0;letter-spacing:-.025em;opacity:1;transform:translateY(var(--mobile-title-shift,0px))}
+  body.minimal-hero #intro h1>span{display:block;margin:0;padding-bottom:.06em}
+  body.minimal-hero #intro h1>span+span{margin-left:0}
+  body.minimal-hero #intro .name-dot{display:inline}
+  .semi-portfolio .hero-context{position:relative;inset:auto;max-width:100%;display:block;z-index:8}
+  .semi-portfolio .hero-context p{font-size:clamp(19px,5vw,24px);line-height:1.35;max-width:29ch}
+  .semi-portfolio .hero-context .hero-actions-links{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:14px;align-items:center}
+  .semi-portfolio .hero-context .hero-work-link,.semi-portfolio .hero-context .hero-play-link{margin:0;min-height:44px;font-size:18px}
+  .semi-portfolio .hero-context .hero-play-link{padding:9px 13px}
+  .semi-portfolio .semi-orb{width:155vw;height:155vw;right:-108vw;top:8%;transform:translateY(var(--mobile-orb-shift,0px))}
+  .semi-portfolio .hero-yellow{bottom:-55vw}
+  .semi-portfolio .project-overview{padding-top:34px;padding-bottom:44px}
+  .semi-portfolio .project-overview .projects-grid{gap:32px 20px}
+  .lab-page .header{padding:8px var(--pad);gap:0 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .lab-page .header .wordmark{min-height:36px;display:inline-flex;align-items:center;font-size:19px}
+  .lab-page .header nav{display:flex;width:100%;gap:6px 10px;justify-content:space-between;font-size:14px}
+  .lab-page .header nav a{min-height:44px;padding:8px 0;white-space:nowrap}
+  .lab-page .header .contact-nav{display:none}
+  .lab-page .world-card.crft{box-shadow:4px 4px 0 #111}
+  .case-header{position:static;display:flex;flex-wrap:wrap;align-items:center}
+  .case-header .brand{font-size:26px;min-height:36px;display:inline-flex;align-items:center}
+  .case-header nav{width:100%;font-size:17px;gap:4px 10px}
+  .case-main .case-columns{margin-top:24px;gap:22px}
+  .case-main .case-index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px;padding-bottom:10px}
+  .case-main .case-index strong{grid-column:1/-1;margin-bottom:4px}
+  .case-main .case-index a{font-size:14px;line-height:1.35}
+  .case-main .case-facts{grid-template-columns:1fr;gap:14px;padding:18px 0}
+  .case-main .case-story section{padding:18px 0 22px}
+  .case-main .case-links{display:grid;grid-template-columns:1fr;gap:8px}
+  .case-main .case-links a{justify-content:space-between}
+}
+@media screen and (max-width:560px){
+ .semi-portfolio .project-overview .projects-grid{grid-template-columns:1fr;gap:36px;padding-inline:7px}
+ .semi-portfolio .project-overview .work-card-art{aspect-ratio:1.2}
+ .semi-portfolio .project-overview .work-card-caption h3{font-size:28px}
+ .semi-portfolio .project-overview .work-card-caption p{font-size:17px}
+ .semi-portfolio .project-cover .al-cover-title,.semi-portfolio .project-cover .ps-cover-title{font-size:clamp(54px,15vw,82px)}
+ .semi-portfolio .project-cover .crft-cover-title{font-size:clamp(85px,25vw,145px)}
+ .semi-portfolio .project-cover .bank-cover-title{font-size:clamp(35px,10vw,55px)}
+ .semi-portfolio .project-cover .sv-message{font-size:15px}
+ .semi-portfolio .project-cover .sv-cover-phone{padding-top:6%;gap:7px}
+ .lab-page .lab-grid,.lab-page .world-grid{grid-template-columns:1fr}
+ .lab-page .demo .sequencer{gap:6px}
+ .lab-page .demo .tiny-dock{gap:6px}
+ .case-main .case-visual{aspect-ratio:1.65}
+ .case-main .case-visual .visual-headline{font-size:clamp(35px,10vw,57px)}
+ .case-main .visual-crft .visual-headline{font-size:25vw}
+ body:has(.paper) .actions{margin:12px 0;gap:8px;padding:0 16px}
+ body:has(.paper) .actions a,body:has(.paper) .actions button{min-height:44px;padding:9px 11px;font-size:16px;text-align:center}
+ body:has(.paper) .paper{padding:24px 18px;overflow-wrap:anywhere;font:16px/1.55 Arial,sans-serif}
+ body:has(.paper) .paper h1{font:700 clamp(31px,9vw,49px)/1.05 Barlow,Arial,sans-serif}
+ body:has(.paper) .paper h2{font-size:24px;margin-top:25px}
+ body:has(.paper) .paper h3{font-size:18px}
+ body:has(.paper) .subtitle{font-size:18px;line-height:1.4}
+ body:has(.paper) .contacts{font-size:14px;gap:8px 12px;line-height:1.45}
+}
+@media screen and (max-width:360px){
+ .semi-portfolio,.lab-page{--pad:14px}
+ .semi-portfolio .header{gap:8px}
+ body.minimal-hero .header nav,body.minimal-hero.name-docked .header nav,body.minimal-hero.name-flight-active .header nav{gap:6px;font-size:14px}
+ .case-header nav{font-size:15px;gap:4px 8px}
+ .lab-page .playground-jump a{font-size:15px;padding-inline:4px}
+ .lab-page .world-collection{padding:12px!important}
+ .lab-page .lab-card .lab-stage{padding:16px 10px}
+}
+@media screen and (max-width:900px) and (prefers-reduced-motion:reduce){
+ .semi-portfolio .hero-context,.semi-portfolio #intro h1,.semi-portfolio .semi-orb{transform:none!important}
+}
+html[data-reduced-motion=true] .semi-portfolio #intro h1,html[data-reduced-motion=true] .semi-portfolio .semi-orb{transform:none!important}
+
+@media screen and (min-width:701px) and (max-width:900px) and (max-height:500px) and (pointer:coarse){
+ body.minimal-hero .header{min-height:58px;padding-block:5px}
+ body.minimal-hero .header .wordmark{position:static;opacity:1;color:var(--ink);visibility:visible;pointer-events:auto}
+ body.minimal-hero .header nav{font-size:16px}
+ body.minimal-hero #intro.semi-intro{min-height:360px;height:auto}
+ body.minimal-hero #intro .semi-scene{height:360px;min-height:360px}
+ body.minimal-hero #intro h1{top:12%;left:var(--pad);font-size:16vw;line-height:.9;max-width:58%}
+ body.minimal-hero #intro h1>span+span{margin-left:0}
+ .semi-portfolio .hero-context{left:auto;right:var(--pad);top:20%;bottom:auto;display:block;max-width:35%}
+ .semi-portfolio .hero-context p{font-size:19px}
+ .semi-portfolio .hero-context .hero-actions-links{gap:8px}
+}
+@media screen and (max-width:900px){
+ .semi-portfolio .project-overview .work-card:focus-within{outline-offset:4px}
+ .case-main .case-index a:active,.lab-page .playground-jump a:active{opacity:.8}
+ .lab-page .world-canvas:active{cursor:grabbing}
+}
+
+@media screen and (max-width:900px) and (prefers-reduced-motion:no-preference){
+ .case-main .case-top h1,.case-main .case-lead{animation:mobile-case-entry 340ms cubic-bezier(.16,1,.3,1) both}
+ .case-main .case-visual,.case-main .case-figure{animation:mobile-case-entry 420ms cubic-bezier(.16,1,.3,1) both}
+ @keyframes mobile-case-entry{from{opacity:.76;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+}
+
+html[data-reduced-motion=true] .case-main .case-top h1,html[data-reduced-motion=true] .case-main .case-lead,html[data-reduced-motion=true] .case-main .case-visual,html[data-reduced-motion=true] .case-main .case-figure{animation:none!important}
+
+@media screen and (max-width:700px){.lab-page .header{flex-direction:row}.lab-page #crft-lab,.lab-page #little-interactions,.lab-page #afterlight-lab{scroll-margin-top:115px}.semi-portfolio .project-overview .work-card .project-peek-note{min-height:46px}.case-main .case-top h1{overflow-wrap:break-word}}

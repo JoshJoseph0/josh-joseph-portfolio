@@ -34,9 +34,10 @@
  const targets=[...document.querySelectorAll('.work-card-art,.work-carousel-heading h2,.play-invitation h2,.about-v6 .section-lead h2,.case-figure,.case-section,.contact-title')];
  const observer=new IntersectionObserver(entries=>{
   for(const entry of entries){if(!entry.isIntersecting||seen.has(entry.target))continue;seen.add(entry.target);observer.unobserve(entry.target);
-   if(!allowed()||entry.target.closest('#work')&&document.querySelector('.horizontal-story'))continue;
+   if(!allowed()||entry.target.closest('#work')&&document.querySelector('.horizontal-story')&&!matchMedia('(max-width: 900px)').matches)continue;
    const el=entry.target;
-   if(el.matches('.work-card-art,.case-figure'))animate(el,[{clipPath:'inset(8% 0 14% 0 round 16px)',opacity:.6},{clipPath:'inset(0% 0 0% 0 round 16px)',opacity:1}]);
+   if(el.matches('.work-card-art')&&matchMedia('(max-width: 900px)').matches)animate(el,[{transform:'translateY(16px)',opacity:.72},{transform:'translateY(0)',opacity:1}],380);
+   else if(el.matches('.work-card-art,.case-figure'))animate(el,[{clipPath:'inset(8% 0 14% 0 round 16px)',opacity:.6},{clipPath:'inset(0% 0 0% 0 round 16px)',opacity:1}]);
    else animate(el,[{transform:'translateY(22px)',opacity:.45},{transform:'translateY(0)',opacity:1}],500);
   }
  },{threshold:.12});

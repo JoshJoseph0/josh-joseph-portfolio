@@ -5,6 +5,7 @@
  const ctx=canvas.getContext('2d');if(!ctx){button.hidden=true;return;}
  const root=document.documentElement,reduced=matchMedia('(prefers-reduced-motion: reduce)'),{CrowdWorld}=PortfolioCrowd;
  let world=null,width=0,height=0,ratio=1,frame=0,last=0,visible=true,paused=false,fontsReady=false,measureAt=0,reportAt=0,pointer=null,shadow;
+ const mobile=matchMedia('(max-width: 700px), (max-width: 900px) and (pointer: coarse)');
  const motionOff=()=>paused||reduced.matches||root.dataset.reducedMotion==='true'||root.dataset.input==='keyboard';
  const inScene=()=>root.dataset.heroMotionActive!=='false';
  const progress=()=>Math.max(0,Math.min(1,Number(root.dataset.heroSceneProgress||0)));
@@ -35,11 +36,11 @@
  function resize(){
   if(!fontsReady)return;placeCanvas();
   const heading=document.querySelector('.work-carousel-heading'),intro=document.querySelector('#intro');
-  const continuation=!root.classList.contains('horizontal-active')&&heading?Math.max(0,document.querySelector('#work').getBoundingClientRect().bottom-intro.getBoundingClientRect().top):0;
+  const continuation=!root.classList.contains('horizontal-active')&&heading?Math.max(0,(mobile.matches?heading.getBoundingClientRect().bottom+40:document.querySelector('#work').getBoundingClientRect().bottom)-intro.getBoundingClientRect().top):0;
   const w=Math.max(1,scene.clientWidth),h=Math.max(1,scene.clientHeight,continuation),changed=!world||w!==width||h!==height;
   canvas.style.height=h+'px';canvas.style.width=w+'px';
   document.querySelector('.horizontal-stage')?.style.setProperty('--intro-ground-height',intro.offsetHeight+'px');
-  width=w;height=h;ratio=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);
+  width=w;height=h;ratio=Math.min(devicePixelRatio||1,mobile.matches?1.35:2);const bw=Math.round(width*ratio),bh=Math.round(height*ratio);if(canvas.width!==bw||canvas.height!==bh){canvas.width=bw;canvas.height=bh;}ctx.setTransform(ratio,0,0,ratio,0,0);
   shadow=ctx.createRadialGradient(-3,1,0,-3,1,15);shadow.addColorStop(0,'#40372b22');shadow.addColorStop(1,'#40372b00');
   if(changed){pickup?.cancel();world=new CrowdWorld(width,height,{obstacles:rectangles()});}
   camera();world.setObstacles(rectangles());draw();sync();
@@ -87,8 +88,9 @@
  }
  function tick(stamp){
   frame=0;if(!world||motionOff()||!visible||document.hidden||!inScene()){last=0;draw();return;}
+  if(mobile.matches&&last&&stamp-last<29){frame=requestAnimationFrame(tick);return;}
   camera();const dt=last?Math.min((stamp-last)/1000,.1):0;last=stamp;
-  if(stamp-measureAt>130){world.setObstacles(rectangles());measureAt=stamp;}
+  if(stamp-measureAt>(mobile.matches?240:130)){world.setObstacles(rectangles());measureAt=stamp;}
   world.advance(dt);draw();if(stamp-reportAt>350){report();reportAt=stamp;}frame=requestAnimationFrame(tick);
  }
  function sync(){
@@ -104,5 +106,5 @@
  document.addEventListener('heroscenechange',()=>{if(!frame)draw();});document.addEventListener('herovisibility',sync);
  document.addEventListener('motionpreference',sync);document.addEventListener('visibilitychange',sync);document.addEventListener('keydown',sync);document.addEventListener('pointerdown',sync);reduced.addEventListener('change',sync);
  new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();},{threshold:.01}).observe(canvas);
- new ResizeObserver(resize).observe(scene);document.fonts.ready.then(()=>{fontsReady=true;resize();});addEventListener('pagehide',()=>cancelAnimationFrame(frame));addEventListener('pageshow',sync);
+ new ResizeObserver(resize).observe(scene);mobile.addEventListener('change',resize);document.fonts.ready.then(()=>{fontsReady=true;resize();});addEventListener('pagehide',()=>cancelAnimationFrame(frame));addEventListener('pageshow',sync);
 })();

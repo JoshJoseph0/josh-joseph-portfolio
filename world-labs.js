@@ -13,7 +13,7 @@ const themePal={
 afterlight:{bg:"#0f1a17",fg:"#c1f6ce",sub:"#669a82",accent:"#e0c67d",shadow:"#385c4e"},
 crft:{bg:"#eaff36",fg:"#111111",sub:"#474a18",accent:"#f15b2b",shadow:"#a7ac31"}
 };
-const states=[],reduced=window.matchMedia("(prefers-reduced-motion: reduce)"),byId=new Map();
+const states=[],reduced=window.matchMedia("(prefers-reduced-motion: reduce)"),mobile=window.matchMedia("(max-width: 900px) and (pointer: coarse), (max-width: 560px)"),byId=new Map();
 let globalPaused=false;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const mk=(tag,klass,text)=>{const e=document.createElement(tag);if(klass)e.className=klass;if(text!==undefined)e.textContent=text;return e};
@@ -23,7 +23,7 @@ function initCard(ex){
  card.id=ex.id;
  card.setAttribute("aria-label",ex.label+" interactive sketch");
  const canvas=document.createElement("canvas");canvas.className="world-canvas";
- canvas.setAttribute("role","img");canvas.setAttribute("aria-label",ex.desc+" Use the influence slider or Regenerate button to change the image.");
+ canvas.setAttribute("role","img");canvas.setAttribute("aria-label",ex.desc+" Tap the artwork, use the influence slider or Regenerate button to change the image.");
  const actions=mk("div","world-actions");
  const label=document.createElement("label");label.textContent="Influence";label.htmlFor=ex.id+"-range";
  const range=document.createElement("input");range.type="range";range.id=ex.id+"-range";range.min="0";range.max="100";range.value="52";range.setAttribute("aria-label",ex.label+": visual influence");
@@ -37,19 +37,21 @@ function initCard(ex){
  states.push(state);byId.set(ex.id,state);
  range.addEventListener("input",()=>{state.status.textContent="Influence "+range.value+"% · preview updated";draw(state)});
  shuffle.addEventListener("click",()=>{state.seed=(state.seed+37)%997;state.phase+=1.7;state.status.textContent="Version "+state.seed+" generated";draw(state)});
- canvas.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"&&e.pointerType!=="pen")return;const rect=canvas.getBoundingClientRect();state.hoverX=clamp((e.clientX-rect.left)/rect.width,0,1);state.hoverY=clamp((e.clientY-rect.top)/rect.height,0,1);if(!state.active)draw(state)});
- canvas.addEventListener("pointerleave",()=>{state.hoverX=.5;state.hoverY=.5;if(!state.active)draw(state)});
+ const move=e=>{const rect=canvas.getBoundingClientRect();state.hoverX=clamp((e.clientX-rect.left)/rect.width,0,1);state.hoverY=clamp((e.clientY-rect.top)/rect.height,0,1);if(!state.active||globalPaused||reduced.matches||e.pointerType==="touch")draw(state)};
+ canvas.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.pointerType==="pen")move(e)},{passive:true});
+ canvas.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")move(e)},{passive:true});
+ canvas.addEventListener("pointerleave",e=>{if(e.pointerType==="touch")return;state.hoverX=.5;state.hoverY=.5;if(!state.active||globalPaused||reduced.matches)draw(state)});
  if(!state.ctx){canvas.setAttribute("aria-label","Canvas unavailable in this browser. "+ex.desc);return card}
- const resize=()=>{const w=canvas.getBoundingClientRect().width;if(!w)return;state.w=w;state.h=clamp(w*.62,190,300);state.ratio=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(state.w*state.ratio);canvas.height=Math.round(state.h*state.ratio);canvas.style.height=state.h+"px";state.ctx.setTransform(state.ratio,0,0,state.ratio,0,0);draw(state)};
- if(typeof ResizeObserver!=="undefined")new ResizeObserver(resize).observe(canvas);else window.addEventListener("resize",resize,{passive:true});
+ const resize=()=>{const w=canvas.getBoundingClientRect().width;if(!w)return;state.w=w;state.h=clamp(w*.62,190,300);state.ratio=Math.min(window.devicePixelRatio||1,mobile.matches?1.5:2);canvas.style.height=state.h+"px";if(mobile.matches&&!state.active)return;const bw=Math.round(state.w*state.ratio),bh=Math.round(state.h*state.ratio);if(canvas.width!==bw||canvas.height!==bh){canvas.width=bw;canvas.height=bh;}state.ctx.setTransform(state.ratio,0,0,state.ratio,0,0);draw(state)};
+ state.resize=resize;if(typeof ResizeObserver!=="undefined")new ResizeObserver(resize).observe(canvas);else window.addEventListener("resize",resize,{passive:true});
  requestAnimationFrame(resize);
  return card;
 }
 for(const deck of decks){const theme=deck.dataset.worldGrid,entries=all.filter(x=>x.theme===theme),frag=document.createDocumentFragment();for(const ex of entries)frag.append(initCard(ex));deck.append(frag);}
-const observer="IntersectionObserver" in window?new IntersectionObserver(entries=>{for(const e of entries){const s=byId.get(e.target.id);if(s){s.active=e.isIntersecting&&e.intersectionRatio>.02;if(s.active)draw(s)}}},{rootMargin:"220px",threshold:[0,.04]}):null;
+const observer="IntersectionObserver" in window?new IntersectionObserver(entries=>{for(const e of entries){const s=byId.get(e.target.id);if(s){s.active=e.isIntersecting&&e.intersectionRatio>.02;if(s.active){s.resize?.();}else if(mobile.matches){s.canvas.width=1;s.canvas.height=1;}}}wake();},{rootMargin:"200px",threshold:[0,.04]}):null;
 for(const s of states){if(observer)observer.observe(s.card);else s.active=true}
 const pause=document.querySelector(".world-motion");
-if(pause)pause.addEventListener("click",()=>{globalPaused=!globalPaused;pause.setAttribute("aria-pressed",String(globalPaused));pause.textContent=globalPaused?"Resume new sketches ▶":"Pause new sketches Ⅱ";for(const s of states)draw(s)});
+if(pause)pause.addEventListener("click",()=>{globalPaused=!globalPaused;pause.setAttribute("aria-pressed",String(globalPaused));pause.textContent=globalPaused?"Resume sketches ▶":"Pause sketches Ⅱ";for(const s of states)if(s.active)draw(s);wake()});
 function draw(s){
  const c=s.ctx;if(!c||!s.w||!s.h)return;
  const w=s.w,h=s.h,p=themePal[s.ex.theme],t=s.phase,u=Number(s.range.value)/100,seed=s.seed,px=s.hoverX*w,py=s.hoverY*h;
@@ -130,9 +132,15 @@ function draw(s){
  }
  c.restore();
 }
-let last=0;
-function frame(now){requestAnimationFrame(frame);if(now-last<55)return;const dt=Math.min((now-last)/1000,.1);last=now;if(globalPaused||reduced.matches||document.hidden)return;for(const s of states){if(!s.active||!s.ctx)continue;s.phase+=dt*(.4+Number(s.range.value)/110);draw(s)}}
-requestAnimationFrame(frame);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)for(const s of states)if(s.active)draw(s)});
-window.addEventListener("pageshow",()=>{for(const s of states)if(s.active)draw(s)});
+let last=0,raf=0;
+function canRun(){return !globalPaused&&!reduced.matches&&document.documentElement.dataset.reducedMotion!=="true"&&!document.hidden&&states.some(s=>s.active&&s.ctx)}
+function wake(){if(canRun()){if(!raf){last=0;raf=requestAnimationFrame(frame)}}else if(raf){cancelAnimationFrame(raf);raf=0;last=0}}
+function frame(now){raf=0;if(!canRun())return;const interval=mobile.matches?34:55;if(!last||now-last>=interval-2){const dt=last?Math.min((now-last)/1000,.1):0;last=now;for(const s of states){if(!s.active||!s.ctx)continue;s.phase+=dt*(.4+Number(s.range.value)/110);draw(s)}}raf=requestAnimationFrame(frame)}
+wake();
+document.addEventListener("visibilitychange",wake);
+document.addEventListener("motionpreference",wake);
+reduced.addEventListener("change",wake);
+mobile.addEventListener("change",()=>{states.forEach(s=>s.resize?.());wake()});
+window.addEventListener("pageshow",wake);
+window.addEventListener("pagehide",()=>{cancelAnimationFrame(raf);raf=0;last=0});
 })();
