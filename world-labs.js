@@ -22,8 +22,6 @@ function initCard(ex){
  const card=mk("article","world-card "+ex.theme);
  card.id=ex.id;
  card.setAttribute("aria-label",ex.label+" interactive sketch");
- const top=mk("div","world-card-top");
- top.append(mk("span","world-id",ex.theme==="afterlight"?"AL / "+fmt(ex.order):"CRFT / "+fmt(ex.order)),mk("span","world-kind",ex.theme==="afterlight"?"FICTIONAL SYSTEM":"VISUAL EXPERIMENT"));
  const canvas=document.createElement("canvas");canvas.className="world-canvas";
  canvas.setAttribute("role","img");canvas.setAttribute("aria-label",ex.desc+" Use the influence slider or Regenerate button to change the image.");
  const actions=mk("div","world-actions");
@@ -66,7 +64,7 @@ function draw(s){
  const degree=(i)=>Math.sin(i*.7+t*.8+seed);
  const tick=(x,y)=>{line(x-5,y,x+5,y,p.accent);line(x,y-5,x,y+5,p.accent)};
 
- if(s.ex.theme==="afterlight"){grid(28);line(10,h-21,w-10,h-21,p.sub);text("SIMULATION • NO LIVE DATA",12,h-8,9,p.sub)}
+ if(s.ex.theme==="afterlight"){grid(28);line(10,h-21,w-10,h-21,p.sub);}
  else {rect(10,10,w-20,2,p.fg);rect(10,h-12,w-20,2,p.fg)}
  const left=24,right=w-24,top=24,bottom=h-33,cx=w*.5,cy=h*.53,n=Math.round(6+u*18);
  const type=s.ex.type;

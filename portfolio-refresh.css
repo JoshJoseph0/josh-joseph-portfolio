@@ -23,3 +23,6 @@
 @media(prefers-reduced-motion:reduce){.more-work-link{transition:none}}
 
 .hero-context .hero-actions-links{display:flex;flex-wrap:wrap;align-items:center;gap:9px 14px;position:relative;z-index:5}.hero-context .hero-play-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#181916;color:#fff;border:2px solid #181916;padding:10px 15px;min-height:44px;font:700 18px/1.15 "Barlow Condensed",Arial,sans-serif;text-decoration:none;border-radius:3px;white-space:nowrap}.hero-context .hero-play-link:hover,.hero-context .hero-play-link:focus-visible{background:#eaff36;color:#181916}.hero-context .hero-play-link:focus-visible{outline:2px solid #181916;outline-offset:3px}@media(max-width:600px){.hero-context .hero-actions-links{gap:8px}.hero-context .hero-play-link{font-size:16px;min-height:40px;padding:8px 12px}}
+
+/* Remove decorative numbering without leaving vacant grid tracks. */
+.project-overview .work-card-caption{grid-template-columns:minmax(0,1fr)!important;column-gap:0!important}.project-overview .work-card-caption h3,.project-overview .work-card-caption p{grid-column:1!important}.more-work-link{grid-template-columns:minmax(0,1fr) 25px;gap:12px}.more-work-heading h2{margin-top:0}@media(max-width:500px){.more-work-link{grid-template-columns:minmax(0,1fr) 20px}}
