@@ -34,7 +34,7 @@ function initCard(ex){
  const title=mk("h3","world-title",ex.label),desc=mk("p","world-desc",ex.desc);
  const status=mk("output","world-state","Ready · adjust Influence or Regenerate");
  status.setAttribute("aria-live","polite");
- card.append(top,canvas,title,desc,actions,status);
+ card.append(canvas,title,desc,actions,status);
  const state={ex,card,canvas,ctx:canvas.getContext("2d"),range,shuffle,status,seed:ex.order*13,phase:0,active:false,hoverX:.5,hoverY:.5,w:400,h:245,ratio:1};
  states.push(state);byId.set(ex.id,state);
  range.addEventListener("input",()=>{state.status.textContent="Influence "+range.value+"% · preview updated";draw(state)});
@@ -65,10 +65,10 @@ function draw(s){
  const grid=(step=26)=>{for(let x=0;x<=w;x+=step)line(x,0,x,h,p.shadow);for(let y=0;y<=h;y+=step)line(0,y,w,y,p.shadow)};
  const degree=(i)=>Math.sin(i*.7+t*.8+seed);
  const tick=(x,y)=>{line(x-5,y,x+5,y,p.accent);line(x,y-5,x,y+5,p.accent)};
- const label=s.ex.theme==="afterlight"?"AFTERLIGHT / SIMULATED":"CRFT / TYPE & FORM";
- if(s.ex.theme==="afterlight"){grid(28);rect(10,10,4,4,p.accent);text(label,22,18,10,p.sub);text("S:"+seed, w-14,18,10,p.sub,"right");line(10,h-21,w-10,h-21,p.sub);text("SIMULATION • NO LIVE DATA",12,h-8,9,p.sub)}
- else {rect(10,10,w-20,2,p.fg);text("CRFT / BRISTOL / EXPERIMENT "+fmt(s.ex.order),13,26,11,p.fg);rect(10,h-12,w-20,2,p.fg)}
- const left=24,right=w-24,top=44,bottom=h-33,cx=w*.5,cy=h*.53,n=Math.round(6+u*18);
+
+ if(s.ex.theme==="afterlight"){grid(28);line(10,h-21,w-10,h-21,p.sub);text("SIMULATION • NO LIVE DATA",12,h-8,9,p.sub)}
+ else {rect(10,10,w-20,2,p.fg);rect(10,h-12,w-20,2,p.fg)}
+ const left=24,right=w-24,top=24,bottom=h-33,cx=w*.5,cy=h*.53,n=Math.round(6+u*18);
  const type=s.ex.type;
  if(type==="orbit"||type==="radar"||type==="grooves"||type==="vinyl"){
   const isCrft=s.ex.theme==="crft",max=Math.min(w*.40,h*.39);
