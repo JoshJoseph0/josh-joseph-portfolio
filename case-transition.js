@@ -21,8 +21,9 @@
  });
  addEventListener('pageswap',e=>{
   const u=e.activation?.entry?.url;if(!u||!home)return;
-  const path=new URL(u).pathname.split('/').pop();const id=(path||'').replace(/\.html$/,'');
-  mark(document.getElementById('project-'+id)?id:stored());
+  const path=new URL(u).pathname.replace(/\/$/,'');
+  const link=[...document.querySelectorAll('a[data-project]')].find(a=>new URL(a.href).pathname.replace(/\/$/,'')===path);
+  mark(link?.dataset.project||stored());
  });
  addEventListener('pagereveal',()=>mark(stored()));
  addEventListener('pageshow',()=>{document.body.classList.remove('page-leaving');mark(stored());});
