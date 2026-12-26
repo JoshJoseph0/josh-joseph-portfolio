@@ -1,0 +1,94 @@
+/* Industrial / Swiss print direction, adapted to Josh's existing colour language.
+   No new palette, no fabricated data labels, no change to the underlying journey. */
+:root{
+ --technical-type:ui-monospace,"IBM Plex Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ --print-rule:1px solid rgba(24,25,22,.32);
+ --print-texture:url("assets/print-grain.svg");
+}
+.portfolio-v2 .intro-v2,.portfolio-v2 .work-cover,.portfolio-v2 .work-v2,
+.portfolio-v2 .about-panel,.portfolio-v2 .lab-panel,body[data-project]{
+ background-image:var(--print-texture);
+ background-size:180px 180px;
+ background-repeat:repeat;
+}
+/* Micro-typography is functional: navigation, categories, stage instructions and labels. */
+.site-nav nav,.case-header nav,body.lab-page>.header nav{
+ font-family:var(--technical-type);
+ font-size:clamp(12px,1vw,14px);
+ font-weight:600;
+ letter-spacing:.055em;
+ text-transform:uppercase;
+}
+.site-nav nav a[aria-current="location"]{
+ text-decoration:underline;
+ text-decoration-thickness:1px;
+ text-underline-offset:5px;
+}
+.site-nav,.case-header,body.lab-page>.header{border-bottom:2px solid #181916}
+.portfolio-v2 .hero-footer,.portfolio-v2 .hero-life-toggle,
+.portfolio-v2 .work-next,.portfolio-v2 .project-detail span,
+.portfolio-v2 .about-next,.case-status,.case-facts dt,
+.case-index strong,.case-back,.case-figure figcaption,.process-figure figcaption{
+ font-family:var(--technical-type);
+ font-size:clamp(11px,1vw,13px);
+ line-height:1.45;
+ letter-spacing:.05em;
+}
+.portfolio-v2 .hero-footer,.portfolio-v2 .hero-life-toggle,
+.portfolio-v2 .work-next,.portfolio-v2 .project-detail span,.portfolio-v2 .about-next,
+.case-status,.case-facts dt,.case-index strong{
+ text-transform:uppercase;
+}
+.portfolio-v2 .primary-arrow,.portfolio-v2 .play-actions a,
+.portfolio-v2 .play-actions button,.case-primary-links .case-primary{
+ font-family:var(--technical-type);
+ font-weight:700;
+ letter-spacing:.025em;
+}
+.portfolio-v2 .hero-name,.portfolio-v2 .work-top h2,
+.portfolio-v2 .project-name,.portfolio-v2 .about-display h2,
+.portfolio-v2 .lab-panel h2,.case-top h1.case-title{
+ letter-spacing:-.043em;
+}
+/* Fine print registration frame: respects the original negative space and walking people. */
+.portfolio-v2 .intro-v2::before{
+ content:"";position:absolute;inset:18px var(--pad);z-index:-1;
+ border:1px solid rgba(24,25,22,.14);pointer-events:none;
+}
+.portfolio-v2 .intro-shape{
+ background-image:radial-gradient(rgba(24,25,22,.24) .65px,transparent .8px);
+ background-size:7px 7px;
+}
+.portfolio-v2 .work-cover .work-top{
+ border-top:2px solid #181916;
+ border-bottom:1px solid #181916;
+ padding-top:20px;
+ padding-bottom:42px;
+}
+.portfolio-v2 .work-cover .work-next{bottom:10px}
+.portfolio-v2 .project-list{border-top:2px solid #181916}
+.portfolio-v2 .project-row{border-bottom:1px solid #181916}
+.portfolio-v2 .project-row a{transition:background .18s var(--ease),color .18s var(--ease)}
+.portfolio-v2 .project-row a:hover .project-detail,.portfolio-v2 .project-row a:focus-visible .project-detail{border-color:rgba(243,236,226,.5)}
+.case-facts{border-top:1px solid #181916;border-bottom:1px solid #181916}
+.case-story section{border-top:1px solid #181916}
+.case-status{border-radius:0}
+.case-index a{font-size:14px}
+@media(min-width:701px){
+ .portfolio-v2 .project-row .project-detail{border-left:var(--print-rule);padding-left:clamp(16px,2.4vw,36px)}
+ .portfolio-v2 .about-copy{border-left:var(--print-rule);padding-left:clamp(18px,2.4vw,36px)}
+ .case-story{border-left:var(--print-rule);padding-left:clamp(18px,2vw,28px)}
+}
+@media(max-width:700px){
+ .site-nav nav,.case-header nav,body.lab-page>.header nav{font-size:11px;letter-spacing:.02em;gap:10px}
+ .portfolio-v2 .intro-v2::before{inset:15px var(--pad)}
+ .portfolio-v2 .work-cover .work-top{padding-top:14px;padding-bottom:42px}
+ .portfolio-v2 .project-detail span{font-size:10px;letter-spacing:.035em}
+ .portfolio-v2 .hero-footer,.portfolio-v2 .hero-life-toggle{font-size:10px;letter-spacing:.015em}
+ .portfolio-v2 .hero-cta .primary-arrow{font-size:12px}
+ .portfolio-v2 .hero-cta .quiet-arrow{font-size:12px}
+ .portfolio-v2 .about-copy{border-top:var(--print-rule);padding-top:20px}
+ .case-facts dt{font-size:11px}
+}
+@media(max-width:365px){.site-nav nav,.case-header nav,body.lab-page>.header nav{font-size:10px;letter-spacing:.01em;gap:8px}}
+@media(prefers-reduced-motion:reduce){.portfolio-v2 .project-row a{transition:none}}
