@@ -14,9 +14,9 @@
   return hi>1e-5&&lo<1-1e-5;
  }
  class CrowdWorld{
-  constructor(width,height,{seed=137,obstacles=[]}={}){
-   this.width=width;this.height=height;this.worldWidth=width*1.65;this.seed=seed;this.clock=0;this.accumulator=0;this.step=1/60;this.cameraX=0;this.obstacles=obstacles;this.people=[];this.pointer=null;this.seen=new Set();this.visibleIDs=new Set();this.exits=new Set();
-   const counts=width<701?[12,6]:[28,12],bands=[[.015,.99],[1,1.6]];
+  constructor(width,height,{seed=137,obstacles=[],span=1.65}={}){
+   this.width=width;this.height=height;this.worldWidth=width*span;this.seed=seed;this.clock=0;this.accumulator=0;this.step=1/60;this.cameraX=0;this.obstacles=obstacles;this.people=[];this.pointer=null;this.seen=new Set();this.visibleIDs=new Set();this.exits=new Set();
+   const counts=width<701?[12,span>=1.9?8:6]:[28,span>=1.9?20:12],bands=[[.015,.99],[1,Math.max(1.02,span-.04)]];if(span<=1.05){counts.pop();bands.pop();}
    counts.forEach((count,band)=>{for(let i=0;i<count;i++)this.addPerson(bands[band],band);});
   }
   random(){this.seed=(Math.imul(this.seed,1664525)+1013904223)>>>0;return this.seed/4294967296;}

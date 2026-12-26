@@ -15,16 +15,19 @@
   const link=e.target.closest('a[data-project],a[data-return-project]');
   if(!link||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.defaultPrevented)return;
   const id=link.dataset.project||link.dataset.returnProject;set(id);mark(id);
-  if(motion.matches||root.dataset.reducedMotion==='true'||'onpageswap' in window)return;
+  if(motion.matches||root.dataset.reducedMotion==='true')return;
+  if('onpageswap' in window&&!matchMedia('(max-width:700px)').matches)return;
   // Fallback for browsers without cross-document view transitions: fast fade with a reliable native link.
   e.preventDefault();document.body.classList.add('page-leaving');setTimeout(()=>location.assign(link.href),150);
  });
- addEventListener('pageswap',e=>{
+ // Cross-document animation is optional: a browser may reject it after a resize or state change.
+ const settle=e=>{const t=e.viewTransition;if(t){t.ready?.catch(()=>{});t.finished?.catch(()=>{});t.updateCallbackDone?.catch(()=>{});}};
+ addEventListener('pageswap',e=>{settle(e);
   const u=e.activation?.entry?.url;if(!u||!home)return;
   const path=new URL(u).pathname.replace(/\/$/,'');
   const link=[...document.querySelectorAll('a[data-project]')].find(a=>new URL(a.href).pathname.replace(/\/$/,'')===path);
   mark(link?.dataset.project||stored());
  });
- addEventListener('pagereveal',()=>mark(stored()));
+ addEventListener('pagereveal',e=>{settle(e);mark(stored());});
  addEventListener('pageshow',()=>{document.body.classList.remove('page-leaving');mark(stored());});
 })();

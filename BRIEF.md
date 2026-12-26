@@ -44,3 +44,6 @@ The homepage is a bold typographic introduction to visual design and creative te
 
 ### Hero follow-up
 Josh prefers a bigger, asymmetric wordmark: JOSH on the left with the description beside it, JOSEPH on the right with actions to its left. Remove decorative interpunct metadata; preserve useful case-study facts as ordinary text. Keep the two words intact and separated during the scroll. Once they dock into the navigation, their large originals must remain hidden until scrolling back to the top. Give the WHAT IF? panel's closing line generous clearance. Ease the lateral track without replacing native wheel, touch, reduced-motion or keyboard behaviour.
+
+### Opening scene and scroll
+Reintroduced the original walking, sitting, and phone-checking people as a persistent scene, with no pickup interaction. The wordmark docks first, then the camera slides into the orange MY PROJECTS title screen; the next scroll resumes vertically into the project list. The original people have a pause control, remain visible through the lateral opening, and respect reduced motion. Fine-pointer wheel scrolling uses the project's existing Lenis library, with native touch, keyboard and reduced motion and no interception of form controls or dialogs.

@@ -53,3 +53,30 @@ a{color:inherit;text-underline-offset:4px}a,button{touch-action:manipulation}but
 
 .hero-cta{opacity:var(--cta-visibility,1)}.hero-cta-faded .hero-cta{visibility:hidden}.hero-cta:focus-within{opacity:1!important;visibility:visible!important}
 .hero-footer{bottom:clamp(22px,3vh,34px)}
+
+/* Opening journey: move sideways, then release into the vertical project index. */
+.intro-journey{position:relative;background:var(--paper)}
+.intro-sticky{position:relative}
+.intro-track{display:block}
+.intro-track .intro-v2,.work-cover{width:100%;min-width:0}
+.work-cover{min-height:calc(100svh - var(--nav-height));padding:clamp(45px,7vw,110px) var(--pad);background:var(--orange);border-top:2px solid var(--ink);display:grid;align-content:center;position:relative;overflow:hidden}
+.work-cover .work-top{margin:0;position:relative;width:100%;padding-bottom:40px}
+.work-cover .work-top h2{font-size:clamp(85px,min(16.2vw,31vh),260px)}
+.work-next{position:absolute;bottom:0;right:0;font-size:14px;font-weight:700}
+#project-list-section.work-v2{padding-top:clamp(25px,5vw,72px);border-top:0}
+.hero-people{position:absolute;inset:0;display:block;pointer-events:none;z-index:4;max-width:none}
+.hero-life-toggle{position:absolute;z-index:6;bottom:13px;left:var(--pad);border:0;background:transparent;color:var(--ink);font:700 12px Space,Arial,sans-serif;min-height:44px;padding:8px 0;cursor:pointer;text-underline-offset:4px}
+.hero-life-toggle:hover{text-decoration:underline}
+.hero-life-toggle:disabled{opacity:.55;cursor:default}
+@media(min-height:650px) and (prefers-reduced-motion:no-preference){
+ .intro-journey.is-horizontal{height:calc(100svh - var(--nav-height) + clamp(330px,92vw,1450px) + clamp(120px,14vw,220px))}
+ .intro-journey.is-horizontal .intro-sticky{position:sticky;top:var(--nav-height);height:calc(100svh - var(--nav-height));overflow:hidden}
+ .intro-journey.is-horizontal .intro-track{display:flex;width:200%;height:100%;will-change:transform}
+ .intro-journey.is-horizontal .intro-track>.intro-v2,.intro-journey.is-horizontal .intro-track>.work-cover{flex:0 0 50%;height:100%;min-height:0;border-top:0}
+ .intro-journey.is-horizontal .work-cover{border-left:2px solid var(--ink)}
+}
+@media(max-width:700px){.work-cover{padding:44px var(--pad) 54px}.work-cover .work-top{padding-bottom:40px;gap:22px}.work-cover .work-top h2{font-size:clamp(79px,20.1vw,135px)}.work-next{font-size:13px;right:auto;left:0}.hero-life-toggle{font-size:11px;bottom:10px}.hero-footer{bottom:22px}}
+
+.hero-footer{opacity:var(--role-visibility,1)}
+
+@media(max-width:700px){@view-transition{navigation:none}}
