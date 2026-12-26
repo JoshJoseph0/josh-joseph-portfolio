@@ -7,6 +7,9 @@
  const ghosts=original.map(s=>{const el=document.createElement('span');el.textContent=s.textContent;el.className='name-ghost';el.setAttribute('aria-hidden','true');b.append(el);return el;});
  let scheduled=false,baselines=[],keyboard=false,trackProgress=null,lastFrame=0,lastIntro=-1,lastVisible=null;
  const noMotion=()=>motion.matches||root.dataset.reducedMotion==='true'||keyboard;
+ const shortTouch=matchMedia('(max-height:649px) and (pointer:coarse)');
+ const animateName=()=>!noMotion()&&!shortTouch.matches;
+ const visibleHeight=()=>opening.querySelector('.intro-sticky')?.clientHeight||innerHeight-nav.offsetHeight;
  const clamp=(x,min=0,max=1)=>Math.min(max,Math.max(min,x));
  const ease=x=>x*x*(3-2*x);
  const mix=(a,z,t)=>a+(z-a)*t;
@@ -20,13 +23,13 @@
  }
  function draw(now){
   scheduled=false;
-  const y=scrollY,reduce=noMotion(),end=introHorizontal.matches&&!reduce?openingLead():Math.min(510,hero.offsetHeight*.67),start=4,p=clamp((y-start)/Math.max(1,end-start)),flying=!reduce&&p>0&&p<1;
+  const y=scrollY,reduce=noMotion(),fly=animateName(),end=introHorizontal.matches&&!reduce?openingLead():Math.min(510,hero.offsetHeight*.67),start=4,p=clamp((y-start)/Math.max(1,end-start)),flying=fly&&p>0&&p<1;
   b.classList.toggle('name-flight-active',flying);
-  b.classList.toggle('name-hero-hidden',!reduce&&p>0);
-  hero.style.setProperty('--role-visibility',reduce?'1':String(1-ease(clamp((y-8)/92))));
-  hero.style.setProperty('--cta-visibility',reduce?'1':String(1-ease(clamp((y-35)/100))));
-  b.classList.toggle('hero-cta-faded',!reduce&&y>=135);
-  b.classList.toggle('name-docking',!reduce&&p<1);
+  b.classList.toggle('name-hero-hidden',fly&&p>0);
+  hero.style.setProperty('--role-visibility',!fly?'1':String(1-ease(clamp((y-8)/92))));
+  hero.style.setProperty('--cta-visibility',!fly?'1':String(1-ease(clamp((y-35)/100))));
+  b.classList.toggle('hero-cta-faded',fly&&y>=135);
+  b.classList.toggle('name-docking',fly&&p<1);
   if(flying&&baselines.length===2){
    // First shrink each intact word into its own staging lane below the masthead.
    // Then, only when both words fit side by side, raise them together into their inline positions.
@@ -48,7 +51,7 @@
   }
   const openingHorizontal=introHorizontal.matches&&!reduce;
   opening.classList.toggle('is-horizontal',openingHorizontal);
-  const or=opening.getBoundingClientRect(),travel=opening.offsetHeight-(innerHeight-nav.offsetHeight),ip=openingHorizontal?clamp((nav.offsetHeight-or.top-openingLead())/Math.max(1,travel-openingLead())):0;
+  const or=opening.getBoundingClientRect(),travel=opening.offsetHeight-visibleHeight(),ip=openingHorizontal?clamp((nav.offsetHeight-or.top-openingLead())/Math.max(1,travel-openingLead())):0;
   introTrack.style.transform=openingHorizontal?`translate3d(${-ip*50}%,0,0)`:'';
   root.dataset.heroSceneProgress=String(ip);
   root.dataset.heroCameraX=String(ip*opening.clientWidth);
@@ -81,14 +84,14 @@
  document.addEventListener('motionpreference',reset);
  document.addEventListener('keydown',e=>{if(e.key==='Tab'&&!keyboard){keyboard=true;reset();}},true);
  document.addEventListener('pointerdown',()=>{if(keyboard){keyboard=false;reset();}},true);
- document.fonts.ready.then(reset);reset();
+ document.fonts.ready.then(reset);shortTouch.addEventListener('change',reset);reset();
  // A keyboard focus or direct CV anchor cannot land outside the horizontal viewport.
  document.addEventListener('focusin',e=>{if(e.target.closest('.lateral-panel')&&keyboard){journey.classList.remove('is-horizontal');track.style.transform='';}});
  document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;const el=document.getElementById(a.hash.slice(1));if(!el)return;e.preventDefault();history.pushState(null,'',a.hash);
   let y;if(el.id==='intro')y=0;
-  else if(el.id==='work'&&opening.classList.contains('is-horizontal'))y=opening.getBoundingClientRect().top+scrollY-nav.offsetHeight+opening.offsetHeight-(innerHeight-nav.offsetHeight);
-  else if(el.id==='cv'||el.id==='about')y=journey.getBoundingClientRect().top+scrollY-nav.offsetHeight;
-  else y=el.getBoundingClientRect().top+scrollY-nav.offsetHeight-24;
+  else if(el.id==='work'&&opening.classList.contains('is-horizontal'))y=opening.getBoundingClientRect().top+scrollY-nav.offsetHeight+opening.offsetHeight-visibleHeight();
+  else if((el.id==='cv'||el.id==='about')&&journey.classList.contains('is-horizontal'))y=journey.getBoundingClientRect().top+scrollY-nav.offsetHeight;
+  else y=el.getBoundingClientRect().top+scrollY-nav.offsetHeight-(matchMedia('(max-width:720px)').matches?(['play','work','about','project-list-section','study-lab','crft-lab','afterlight-lab','camera-mirror','little-interactions'].includes(el.id)?0:14):24);
   if(window.portfolioScrollTo)window.portfolioScrollTo(y,noMotion());else window.scrollTo({top:Math.max(0,y),behavior:noMotion()?'instant':'smooth'});});
- addEventListener('pageshow',()=>{reset();if(location.hash==='#work'&&opening.classList.contains('is-horizontal'))requestAnimationFrame(()=>{const y=opening.getBoundingClientRect().top+scrollY-nav.offsetHeight+opening.offsetHeight-(innerHeight-nav.offsetHeight);window.portfolioScrollTo?window.portfolioScrollTo(y,true):window.scrollTo(0,y);});});
+ addEventListener('pageshow',()=>{reset();if(location.hash==='#work'&&opening.classList.contains('is-horizontal'))requestAnimationFrame(()=>{const y=opening.getBoundingClientRect().top+scrollY-nav.offsetHeight+opening.offsetHeight-visibleHeight();window.portfolioScrollTo?window.portfolioScrollTo(y,true):window.scrollTo(0,y);});});
 })();
