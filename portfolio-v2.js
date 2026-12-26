@@ -10,7 +10,7 @@
  const clamp=(x,min=0,max=1)=>Math.min(max,Math.max(min,x));
  const ease=x=>x*x*(3-2*x);
  const mix=(a,z,t)=>a+(z-a)*t;
- const openingLead=()=>Math.min(220,Math.max(120,innerWidth*.14));
+ const openingLead=()=>Math.min(175,Math.max(104,innerWidth*.115));
  const fontMetrics=(el)=>{const st=getComputedStyle(el);return {size:parseFloat(st.fontSize),letter:parseFloat(st.letterSpacing)||0,line:parseFloat(st.lineHeight)||parseFloat(st.fontSize)};};
  function dimensions(){
   root.style.setProperty('--nav-height',nav.offsetHeight+'px');
@@ -63,7 +63,7 @@
    // A short time-based catch-up makes the lateral track glide without intercepting wheel/touch input.
    const elapsed=Math.min(48,Math.max(1,now-(lastFrame||now-16)));
    if(trackProgress===null||rect.top>innerHeight||rect.bottom<nav.offsetHeight)trackProgress=target;
-   else trackProgress+=(target-trackProgress)*(1-Math.exp(-elapsed/85));
+   else trackProgress+=(target-trackProgress)*(1-Math.exp(-elapsed/48));
    if(Math.abs(target-trackProgress)<.0005)trackProgress=target;
    track.style.transform=`translate3d(${-trackProgress*50}%,0,0)`;
    journey.dataset.panel=trackProgress>.62?'play':'about';

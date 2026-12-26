@@ -6,7 +6,7 @@
  function sync(){
   if(off()){if(lenis){lenis.destroy();lenis=null;}root.dataset.scrollEngine='native';return;}
   if(!lenis){
-   lenis=new Lenis({autoRaf:true,lerp:.105,smoothWheel:true,syncTouch:false,wheelMultiplier:.88,anchors:false,stopInertiaOnNavigate:true,prevent:node=>node instanceof Element&&!!node.closest('dialog,input,textarea,select,[data-lenis-prevent]')});
+   lenis=new Lenis({autoRaf:true,lerp:.19,smoothWheel:true,syncTouch:false,wheelMultiplier:1.18,anchors:false,stopInertiaOnNavigate:true,prevent:node=>node instanceof Element&&!!node.closest('dialog,input,textarea,select,[data-lenis-prevent]')});
    root.dataset.scrollEngine='lenis';
   }
  }
