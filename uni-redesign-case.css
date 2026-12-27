@@ -1,0 +1,13 @@
+/* Project-specific editorial treatment: redesign concept leads, original evidence stays accessible. */
+body[data-project="uni-with-autism"] .uni-new-feature{margin:0 auto 25px;max-width:1320px}
+body[data-project="uni-with-autism"] .uni-new-feature>a{display:block;background:#e5e7d9;border:1px solid #18191655;padding:clamp(9px,1.6vw,26px)}
+body[data-project="uni-with-autism"] .uni-new-feature img{display:block;width:100%;height:auto;max-height:none;border:1px solid #18191622}
+.uni-screen-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.uni-screen-pair img{width:100%;height:auto}
+.uni-mobile-spread{display:grid;grid-template-columns:minmax(140px,.7fr) minmax(0,1fr);gap:clamp(20px,4vw,55px);align-items:center;margin:40px 0 0;padding:clamp(15px,3vw,32px);background:#dce4bb;color:#182b23;border:1px solid #182b2370}
+body[data-project="uni-with-autism"] .uni-mobile-spread .process-figure{margin:0;max-width:330px}
+.uni-mobile-spread img{width:100%;height:auto}
+.uni-original>p{font-size:16px;max-width:70ch;margin:15px 0 30px;line-height:1.6}
+.uni-original .case-feature{max-width:950px}
+.uni-original .process-grid{max-width:950px}
+@media(max-width:720px){.uni-screen-pair{grid-template-columns:1fr;gap:12px}.uni-mobile-spread{grid-template-columns:1fr;gap:24px}.uni-mobile-spread>figure{justify-self:center;width:min(100%,250px)}body[data-project="uni-with-autism"] .uni-new-feature>a{padding:7px}}
