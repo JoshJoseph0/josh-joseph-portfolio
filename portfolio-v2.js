@@ -75,7 +75,7 @@
   lastFrame=now;
   document.dispatchEvent(new Event("portfolio:frame"));
   const viewport=innerHeight*.42;let active='intro';for(const id of ['work','project-list-section','about','play']){const el=document.getElementById(id);const r=el.getBoundingClientRect();if(r.top<=viewport&&r.bottom>nav.offsetHeight&&r.left<innerWidth*.55&&r.right>innerWidth*.45)active=id==='project-list-section'?'work':id;}
-  nav.querySelectorAll('nav a[href^="#"]').forEach(a=>{if(a.hash==='#'+active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
+  nav.querySelectorAll('nav a[href^="#"]').forEach(a=>{if(a.hash==='#'+active||(active==='work'&&a.hash==='#project-list-section'))a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
  }
  function tick(){if(!scheduled){scheduled=true;requestAnimationFrame(draw);}}
  function reset(){trackProgress=null;dimensions();tick();}

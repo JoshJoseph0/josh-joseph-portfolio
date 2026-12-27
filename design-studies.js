@@ -61,13 +61,16 @@
  add('space','fold','Paper hinge','Fold a flat graphic around a hinge to reveal a second ink colour.', 'paper','<div class="paper-hinge"><div class="hinge-base"><b>FOLD.</b></div><div class="hinge-leaf"><b>FORM.</b></div></div>',(s,c,o)=>{const f=q(s,'.paper-hinge');let on=false;button(c,'Fold / unfold',b=>{on=!on;f.classList.toggle('folded',on);b.setAttribute('aria-pressed',String(on));say(o,on?'Reverse surface':'Front surface')});say(o,'Front surface');});
  add('space','stamp','Print and stamp','Advance a printed specimen and mark it complete in two clear states.', 'acid','<div class="receipt-press"><div class="receipt"><b>DESIGN</b><span>FORM / MOTION</span><i></i><span>SPECIMEN 001</span><strong class="stamp-mark">MADE.</strong></div></div>',(s,c,o)=>{const r=q(s,'.receipt'),st=q(r,'.stamp-mark');let printed=false;button(c,'Print specimen',()=>{printed=true;r.classList.add('printed');st.classList.remove('stamped');animate(r,[{transform:'translateY(-44px)'},{transform:'none'}],340);say(o,'Printed; ready to stamp')});button(c,'Stamp',()=>{if(!printed){say(o,'Print the specimen first');return;}st.classList.add('stamped');animate(st,[{transform:'scale(1.4) rotate(-12deg)',opacity:.2},{transform:'scale(1) rotate(-8deg)',opacity:1}],240);say(o,'Stamped complete')});button(c,'Reset',()=>{printed=false;r.classList.remove('printed');st.classList.remove('stamped');say(o,'Press ready')});say(o,'Press ready');});
 
+ const featured=holder.hasAttribute('data-featured-only');
+ const selected=new Set(['tracking','split-mask','poster-grid','register','letter-grid','type-maker','magnetic','step-counter','command','accordion','tiles','compare']);
  const chapters=[['type','TYPE & COMPOSITION','How lettering and layout become material.'],['touch','TACTILE FEEDBACK','Physical control, clear states and purposeful movement.'],['space','SPATIAL SYSTEMS','From print geometry to interactive visual systems.']];
  let index=0;
  for(const [key,title,desc] of chapters){
+  if(featured&&key==='space')continue;
   const section=document.createElement('section');section.id='study-'+key;section.className='study-chapter';
   const head=document.createElement('header');head.className='study-chapter-head';const h=document.createElement('h3');h.textContent=title;const p=document.createElement('p');p.textContent=desc;head.append(h,p);
   const grid=document.createElement('div');grid.className='study-grid';
-  for(const x of studies.filter(x=>x.group===key)){
+  for(const x of studies.filter(x=>x.group===key&&(!featured||selected.has(x.id)))){
    index++;
    const article=document.createElement('article');article.className='study-card';article.id='study-'+x.id;article.dataset.study=x.id;
    const meta=document.createElement('div');meta.className='study-card-meta';meta.innerHTML=`<span>STUDY ${String(index).padStart(2,'0')}</span><span>${key.toUpperCase()}</span>`;

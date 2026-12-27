@@ -7,6 +7,7 @@ const crft=[
 ["Half-Vinyl","Move the needle around a graphic record.","vinyl"],["Acid-Type Poster","Rearrange monumental lettering into a fresh poster.","poster"],["Bassline Blocks","Push rectangular stacks into a rhythm.","blocks"],["Brutalist Wave","Stretch a waveform across a rigid grid.","wave"],["Stokes Croft Ticker","Recompose a striking typographic marquee.","marquee"],["Type Compression","Make oversized type refuse to fit its frame.","typography"],["Hard-Cut Columns","Carve an unforgiving geometric page layout.","stripes"],["Soundcheck Grid","Reorder a graphic equaliser as modular blocks.","eql"],["Xerox Dots","Move the density of a print-style halftone.","halftone"],["Torn Poster","Stack overlapping graphic cuts and type.","slice"],["Entry Ticket","Rebuild a high-contrast gig ticket.","ticket"],["Record Grooves","Explore concentric black vinyl geometry.","grooves"],["Acid Barcodes","Regenerate a striped visual identity.","barcode"],["Off-Register Print","Shift two typographic layers out of alignment.","offset"],["Venue Stamp","Reposition a gigantic CRFT identity stamp.","stamp"],["Modular Stage","Shuffle a floor plan into different event layouts.","modular"],["Crowd Counter","Regroup abstract dots around an invisible stage.","dots"],["Poster Wall","Compose editorial tiles and a huge headline.","grid"],["Speaker Stack","Arrange heavy rectangular speaker forms.","deck"],["Afterparty Repeat","Build a typographic wall from repetition.","repeat"]
 ];
 const all=[...afterlight.map((x,i)=>({id:"al-"+(i+1),theme:"afterlight",label:x[0],desc:x[1],type:x[2],order:i+1})),...crft.map((x,i)=>({id:"crft-"+(i+1),theme:"crft",label:x[0],desc:x[1],type:x[2],order:i+1}))];
+const featuredIds=new Set(["crft-1","crft-2","crft-6","crft-9","crft-11","crft-16","al-1","al-4","al-9","al-10","al-19","al-23"]);
 const decks=document.querySelectorAll("[data-world-grid]");
 if(!decks.length)return;
 const themePal={
@@ -47,7 +48,7 @@ function initCard(ex){
  requestAnimationFrame(resize);
  return card;
 }
-for(const deck of decks){const theme=deck.dataset.worldGrid,entries=all.filter(x=>x.theme===theme),frag=document.createDocumentFragment();for(const ex of entries)frag.append(initCard(ex));deck.append(frag);}
+for(const deck of decks){const theme=deck.dataset.worldGrid,entries=all.filter(x=>x.theme===theme&&(!deck.hasAttribute("data-featured-only")||featuredIds.has(x.id))),frag=document.createDocumentFragment();for(const ex of entries)frag.append(initCard(ex));deck.append(frag);}
 const observer="IntersectionObserver" in window?new IntersectionObserver(entries=>{for(const e of entries){const s=byId.get(e.target.id);if(s){s.active=e.isIntersecting&&e.intersectionRatio>.02;if(s.active){s.resize?.();}else if(mobile.matches){s.canvas.width=1;s.canvas.height=1;}}}wake();},{rootMargin:"200px",threshold:[0,.04]}):null;
 for(const s of states){if(observer)observer.observe(s.card);else s.active=true}
 const pause=document.querySelector(".world-motion");
