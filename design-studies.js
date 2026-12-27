@@ -62,7 +62,7 @@
  add('space','stamp','Print and stamp','Advance a printed specimen and mark it complete in two clear states.', 'acid','<div class="receipt-press"><div class="receipt"><b>DESIGN</b><span>FORM / MOTION</span><i></i><span>SPECIMEN 001</span><strong class="stamp-mark">MADE.</strong></div></div>',(s,c,o)=>{const r=q(s,'.receipt'),st=q(r,'.stamp-mark');let printed=false;button(c,'Print specimen',()=>{printed=true;r.classList.add('printed');st.classList.remove('stamped');animate(r,[{transform:'translateY(-44px)'},{transform:'none'}],340);say(o,'Printed; ready to stamp')});button(c,'Stamp',()=>{if(!printed){say(o,'Print the specimen first');return;}st.classList.add('stamped');animate(st,[{transform:'scale(1.4) rotate(-12deg)',opacity:.2},{transform:'scale(1) rotate(-8deg)',opacity:1}],240);say(o,'Stamped complete')});button(c,'Reset',()=>{printed=false;r.classList.remove('printed');st.classList.remove('stamped');say(o,'Press ready')});say(o,'Press ready');});
 
  const featured=holder.hasAttribute('data-featured-only');
- const selected=new Set(['tracking','split-mask','poster-grid','register','letter-grid','type-maker','magnetic','step-counter','command','accordion','tiles','compare']);
+ const selected=new Set(['split-mask','type-maker','magnetic','tiles']);
  const chapters=[['type','TYPE & COMPOSITION','How lettering and layout become material.'],['touch','TACTILE FEEDBACK','Physical control, clear states and purposeful movement.'],['space','SPATIAL SYSTEMS','From print geometry to interactive visual systems.']];
  let index=0;
  for(const [key,title,desc] of chapters){

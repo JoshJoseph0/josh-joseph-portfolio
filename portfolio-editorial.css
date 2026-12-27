@@ -1,0 +1,103 @@
+/* Personal portfolio: keep its print grammar, make each piece earn its space. */
+.home-lab .camera-lab{max-width:none;margin:clamp(35px,5vw,80px) auto clamp(50px,8vw,118px);padding:0 var(--pad)}
+.home-lab .camera-heading{grid-template-columns:minmax(0,1fr) minmax(0,.7fr);align-items:end;gap:clamp(15px,5vw,70px)}
+.home-lab .camera-heading h2{font-size:clamp(56px,9vw,130px)!important}
+.home-lab .camera-heading>p{font-weight:400;max-width:42ch;letter-spacing:-.02em}
+.home-lab .camera-layout{grid-template-columns:minmax(0,1.8fr) minmax(0,.8fr);gap:1px}
+.home-lab .camera-stage{max-height:520px}
+.home-lab .camera-options{gap:clamp(12px,2vw,25px)}
+.home-lab .camera-options .camera-start{min-height:48px;padding:10px 16px}
+.home-lab .study-intro{grid-template-columns:minmax(0,1fr) minmax(0,.68fr)}
+.home-lab .study-intro h2{font-size:clamp(60px,9vw,135px)!important}
+.home-lab .study-intro>p{font-weight:400;letter-spacing:-.015em}
+.home-lab .study-jump a{border:0;text-transform:none;padding:8px 0;min-height:44px;margin-right:18px;text-decoration:underline;text-underline-offset:4px}
+.home-lab .study-jump a:hover{background:transparent;color:var(--orange,#ff5c1b)}
+.home-lab .study-chapter{margin-top:44px}
+.home-lab .study-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);border:0;border-top:1px solid var(--ink,#181916);border-bottom:1px solid var(--ink,#181916);gap:0;background:transparent}
+.home-lab #study-touch .study-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+.home-lab .study-card{content-visibility:visible;contain-intrinsic-size:auto;background:transparent;border:0;position:relative}
+.home-lab .study-card+.study-card{border-left:1px solid var(--ink,#181916)}
+.home-lab .study-card-meta{display:none}
+.home-lab .study-stage{height:clamp(230px,26vw,390px);border:0;border-bottom:1px solid var(--ink,#181916)}
+.home-lab .study-stage::after{display:none}
+.home-lab .study-stage::before{opacity:.3}
+.home-lab .study-info{padding:19px 20px 0;min-height:0}
+.home-lab .study-info h4{font-size:clamp(24px,2.7vw,40px)!important}
+.home-lab .study-info p{font-size:15px}
+.home-lab .study-controls{margin-top:8px;min-height:0;padding:9px 20px}
+.home-lab .study-status{min-height:31px;padding:5px 20px 13px;border:0;margin-top:auto}
+.home-lab #study-split-mask .study-stage{background:#f3ece2}
+.home-lab #study-type-maker .study-stage{background:#ff5c1b}
+.home-lab #study-magnetic .study-stage{background:#f3ece2}
+.home-lab #study-tiles .study-stage{background:#eae3d8}
+.home-lab #study-tiles .order-tiles{width:min(74%,400px)}
+.home-lab .world-grid{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:0;border-top:1px solid currentColor;border-bottom:1px solid currentColor}
+.home-lab #afterlight-lab .world-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.home-lab .world-card,.home-lab .world-card.crft{border:0;border-radius:0;box-shadow:none;padding:18px clamp(14px,2vw,26px) 16px;content-visibility:visible;contain-intrinsic-size:auto;background:transparent}
+.home-lab .world-card+.world-card{border-left:1px solid currentColor}
+.home-lab .world-canvas{border-bottom:1px solid currentColor;aspect-ratio:1.6}
+.home-lab .world-title{margin-top:16px}
+.home-lab .world-desc{font-size:18px;margin-bottom:14px;min-height:0}
+.home-lab .world-actions{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 12px}
+.home-lab .world-actions label{grid-column:1/-1}
+.home-lab .world-actions input{grid-column:1;width:100%}
+.home-lab .world-actions button{grid-column:2;white-space:nowrap;min-height:44px}
+.home-lab .world-state{margin-top:7px;font-size:14px}
+@media(max-width:700px){
+ .home-lab .camera-lab{margin:32px auto 58px;padding:0 var(--pad)}
+ .home-lab .camera-heading,.home-lab .study-intro,.home-lab .camera-layout{grid-template-columns:minmax(0,1fr)}
+ .home-lab .camera-heading h2,.home-lab .study-intro h2{font-size:clamp(55px,15vw,88px)!important}
+ .home-lab .camera-heading>p,.home-lab .study-intro>p{font-size:17px}
+ .home-lab .study-grid,.home-lab #study-touch .study-grid,.home-lab .world-grid,.home-lab #afterlight-lab .world-grid{grid-template-columns:minmax(0,1fr)}
+ .home-lab .study-card+.study-card,.home-lab .world-card+.world-card{border-left:0;border-top:1px solid currentColor}
+ .home-lab .study-stage{height:clamp(230px,65vw,330px)}
+ .home-lab .study-info,.home-lab .study-controls,.home-lab .study-status{padding-inline:13px}
+ .home-lab .world-card,.home-lab .world-card.crft{padding-inline:8px}
+}
+/* Case studies: the evidence itself determines the opening composition. */
+.case-print-spread,.george-spread,.system-spread,.story-scene-row{display:grid;gap:clamp(12px,2vw,28px);align-items:start;margin:0 0 28px}
+.case-print-spread{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:center;background:#edff00;padding:clamp(14px,3vw,40px);color:#151515;border:1px solid #151515}
+.case-print-spread figure,.george-spread figure,.system-spread figure,.story-scene-row figure{margin:0;min-width:0}
+.case-print-spread img,.george-drawing img,.system-frames img,.story-scene img{display:block;width:100%;height:auto;object-fit:contain}
+.case-print-spread figure:first-child img{max-height:350px}
+.case-print-spread figure:last-child img{max-height:580px}
+.case-print-spread figcaption,.george-spread figcaption,.system-spread figcaption,.story-scene-row figcaption{font:400 13px/1.45 Space,Arial,sans-serif;margin-top:9px;max-width:62ch}
+.case-print-spread figure:first-child figcaption{max-width:32ch}
+.george-spread{grid-template-columns:minmax(0,1.75fr) minmax(0,.55fr);align-items:center}
+.george-drawing{background:#fff;padding:clamp(10px,1.6vw,24px);border-top:1px solid #18191655}
+.george-drawing img{max-height:350px}
+.system-spread{grid-template-columns:minmax(0,1.7fr) minmax(0,.7fr);align-items:center}
+.system-frames{display:grid;gap:19px}
+.system-frames a,.story-scene a{display:block;border:1px solid #18191655}
+.story-scene-row{grid-template-columns:minmax(0,.56fr) minmax(0,1fr);align-items:center;background:#d4dcfa;padding:clamp(12px,3vw,35px);color:#17172b;margin-top:28px}
+.story-scene-row>p{margin:0;max-width:23ch;font:700 clamp(18px,2.6vw,35px)/1.22 Space,Arial,sans-serif;letter-spacing:-.025em}
+.source-first{border-block:1px solid #181916;padding:24px 0;margin:0 0 16px;display:grid;gap:10px;max-width:72ch;font:400 17px/1.5 Space,Arial,sans-serif}
+.source-first strong{font-size:24px;line-height:1.2}
+.source-first a{font-weight:bold;text-underline-offset:4px}
+.case-context{margin:clamp(28px,5vw,65px) 0 0;padding:0;border-top:1px solid #18191666}
+.case-context summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;cursor:pointer;font:700 16px/1.4 Space,Arial,sans-serif;list-style:none;min-height:48px}
+.case-context summary::-webkit-details-marker{display:none}
+.case-context summary span{font-size:22px;font-weight:400}
+.case-context[open] summary span{transform:rotate(45deg)}
+.case-context .context-mockup{max-width:820px;margin:10px 0 25px}
+.case-context .context-mockup figcaption{grid-template-columns:1fr;gap:5px}
+.case-context.context-link{padding-top:16px}
+.case-context.context-link>a{font:700 15px/1.4 Space,Arial,sans-serif;text-underline-offset:4px}
+.case-context.context-link>p{font:400 13px/1.5 Space,Arial,sans-serif;max-width:75ch;margin-top:7px;color:#4b4b47}
+@media(max-width:700px){
+ .case-print-spread{grid-template-columns:1fr 1fr;gap:14px;align-items:center;padding:12px}
+ .case-print-spread figure:last-child img{max-height:320px}
+ .case-print-spread figcaption,.george-spread figcaption,.system-spread figcaption,.story-scene-row figcaption{font-size:12px}
+ .george-spread{grid-template-columns:1fr}
+ .george-drawing{display:none}
+ .system-spread{grid-template-columns:1fr}
+ .system-frames{grid-template-columns:1fr 1fr;gap:10px}
+ .story-scene-row{grid-template-columns:1fr;gap:15px}
+ .story-scene-row>p{font-size:22px}
+ .case-context summary{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.case-context summary span{transition:none}}
+/* Keep the two original yellow assets visually separate rather than pretending their paper tones match. */
+.case-print-spread{background:#151515;color:#f3ece2;padding:clamp(14px,2.7vw,36px)}
+.case-print-spread figure:last-child img{max-height:500px}
+.home-lab .camera-density{accent-color:#181916}

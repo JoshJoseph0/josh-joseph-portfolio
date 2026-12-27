@@ -7,7 +7,8 @@ const crft=[
 ["Half-Vinyl","Move the needle around a graphic record.","vinyl"],["Acid-Type Poster","Rearrange monumental lettering into a fresh poster.","poster"],["Bassline Blocks","Push rectangular stacks into a rhythm.","blocks"],["Brutalist Wave","Stretch a waveform across a rigid grid.","wave"],["Stokes Croft Ticker","Recompose a striking typographic marquee.","marquee"],["Type Compression","Make oversized type refuse to fit its frame.","typography"],["Hard-Cut Columns","Carve an unforgiving geometric page layout.","stripes"],["Soundcheck Grid","Reorder a graphic equaliser as modular blocks.","eql"],["Xerox Dots","Move the density of a print-style halftone.","halftone"],["Torn Poster","Stack overlapping graphic cuts and type.","slice"],["Entry Ticket","Rebuild a high-contrast gig ticket.","ticket"],["Record Grooves","Explore concentric black vinyl geometry.","grooves"],["Acid Barcodes","Regenerate a striped visual identity.","barcode"],["Off-Register Print","Shift two typographic layers out of alignment.","offset"],["Venue Stamp","Reposition a gigantic CRFT identity stamp.","stamp"],["Modular Stage","Shuffle a floor plan into different event layouts.","modular"],["Crowd Counter","Regroup abstract dots around an invisible stage.","dots"],["Poster Wall","Compose editorial tiles and a huge headline.","grid"],["Speaker Stack","Arrange heavy rectangular speaker forms.","deck"],["Afterparty Repeat","Build a typographic wall from repetition.","repeat"]
 ];
 const all=[...afterlight.map((x,i)=>({id:"al-"+(i+1),theme:"afterlight",label:x[0],desc:x[1],type:x[2],order:i+1})),...crft.map((x,i)=>({id:"crft-"+(i+1),theme:"crft",label:x[0],desc:x[1],type:x[2],order:i+1}))];
-const featuredIds=new Set(["crft-1","crft-2","crft-6","crft-9","crft-11","crft-16","al-1","al-4","al-9","al-10","al-19","al-23"]);
+const featuredIds=new Set(["crft-1","crft-2","al-4","al-10"]);
+const labActions={"crft-1":{label:"Groove density",button:"Reset",reset:true,title:"Vinyl grooves",description:"Change how tightly the rings are spaced."},"crft-2":{label:"Type scale",button:"Reset",reset:true,title:"Acid-type poster",description:"Change the size and angle of one line of type."},"al-4":{label:"Link offset",button:"New layout",description:"Explore how the same fictional clues can connect differently."},"al-10":{label:"Scan threshold",button:"New scan",description:"Move your pointer across the grid and change the simulated detection threshold."}};
 const decks=document.querySelectorAll("[data-world-grid]");
 if(!decks.length)return;
 const themePal={
@@ -20,24 +21,25 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const mk=(tag,klass,text)=>{const e=document.createElement(tag);if(klass)e.className=klass;if(text!==undefined)e.textContent=text;return e};
 const fmt=n=>String(Math.floor(n)).padStart(2,"0");
 function initCard(ex){
+ const ctl=labActions[ex.id]||{label:"Influence",button:"Regenerate ↻"};
  const card=mk("article","world-card "+ex.theme);
  card.id=ex.id;
- card.setAttribute("aria-label",ex.label+" interactive sketch");
+ card.setAttribute("aria-label",(ctl.title||ex.label)+" interactive sketch");
  const canvas=document.createElement("canvas");canvas.className="world-canvas";
- canvas.setAttribute("role","img");canvas.setAttribute("aria-label",ex.desc+" Tap the artwork, use the influence slider or Regenerate button to change the image.");
+ canvas.setAttribute("role","img");canvas.setAttribute("aria-label",(ctl.description||ex.desc)+" Use the "+ctl.label+" control to change the image.");
  const actions=mk("div","world-actions");
- const label=document.createElement("label");label.textContent="Influence";label.htmlFor=ex.id+"-range";
- const range=document.createElement("input");range.type="range";range.id=ex.id+"-range";range.min="0";range.max="100";range.value="52";range.setAttribute("aria-label",ex.label+": visual influence");
- const shuffle=mk("button","world-shuffle","Regenerate ↻");shuffle.type="button";shuffle.setAttribute("aria-label","Regenerate "+ex.label);
+ const label=document.createElement("label");label.textContent=ctl.label;label.htmlFor=ex.id+"-range";
+ const range=document.createElement("input");range.type="range";range.id=ex.id+"-range";range.min="0";range.max="100";range.value="52";range.setAttribute("aria-label",(ctl.title||ex.label)+": "+ctl.label);
+ const shuffle=mk("button","world-shuffle",ctl.button);shuffle.type="button";shuffle.setAttribute("aria-label",ctl.button+" "+(ctl.title||ex.label));
  actions.append(label,range,shuffle);
- const title=mk("h3","world-title",ex.label),desc=mk("p","world-desc",ex.desc);
- const status=mk("output","world-state","Ready · adjust Influence or Regenerate");
+ const title=mk("h3","world-title",ctl.title||ex.label),desc=mk("p","world-desc",ctl.description||ex.desc);
+ const status=mk("output","world-state",ctl.label+" "+range.value+"%");
  status.setAttribute("aria-live","polite");
  card.append(canvas,title,desc,actions,status);
  const state={ex,card,canvas,ctx:canvas.getContext("2d"),range,shuffle,status,seed:ex.order*13,phase:0,active:false,hoverX:.5,hoverY:.5,w:400,h:245,ratio:1};
  states.push(state);byId.set(ex.id,state);
- range.addEventListener("input",()=>{state.status.textContent="Influence "+range.value+"% · preview updated";draw(state)});
- shuffle.addEventListener("click",()=>{state.seed=(state.seed+37)%997;state.phase+=1.7;state.status.textContent="Version "+state.seed+" generated";draw(state)});
+ range.addEventListener("input",()=>{state.status.textContent=ctl.label+" "+range.value+"%";draw(state)});
+ shuffle.addEventListener("click",()=>{if(ctl.reset){range.value="52";state.status.textContent=ctl.label+" 52%";}else{state.seed=(state.seed+37)%997;state.phase+=1.7;state.status.textContent=ctl.button+" applied";}draw(state)});
  const move=e=>{const rect=canvas.getBoundingClientRect();state.hoverX=clamp((e.clientX-rect.left)/rect.width,0,1);state.hoverY=clamp((e.clientY-rect.top)/rect.height,0,1);if(!state.active||globalPaused||reduced.matches||e.pointerType==="touch")draw(state)};
  canvas.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.pointerType==="pen")move(e)},{passive:true});
  canvas.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")move(e)},{passive:true});
@@ -121,7 +123,7 @@ function draw(s){
   c.save();c.beginPath();c.rect(12,36,w-24,h-52);c.clip();
   if(type==="repeat"){for(let i=0;i<7;i++)text(words,-w*.19+Math.sin(t+i)*u*45,top+i*36,35,i%2?p.fg:p.accent,"left","Impact, sans-serif")}
   else if(type==="marquee"){for(let i=0;i<4;i++)text(words,(-w*.8+i*w*.65+(t*20)%w),cy+(i-1)*32,25,p.fg,"left","Impact, sans-serif")}
-  else {c.translate(cx,cy);c.rotate((u-.5)*.25);c.scale(.9+u*.5,.8+u*.4);text(words,0,4,Math.min(82,w*.145),type==="offset"?p.accent:p.fg,"center","Impact, sans-serif");if(type==="offset")text(words,4+u*18,7,Math.min(82,w*.145),p.fg,"center","Impact, sans-serif")}
+  else {c.translate(cx,cy);c.rotate((u-.5)*.25);c.scale(.9+u*.5,.8+u*.4);text(words,0,4,Math.min(82,w*.118),type==="offset"?p.accent:p.fg,"center","Anton, Impact, sans-serif");if(type==="offset")text(words,4+u*18,7,Math.min(82,w*.145),p.fg,"center","Impact, sans-serif")}
   c.restore();
  }else if(type==="stripes"||type==="barcode"||type==="slice"||type==="grid"){
   const count=15+Math.floor(u*45);for(let i=0;i<count;i++){const x=left+i*(w-48)/count;rect(x,top,Math.max(2,(w-48)/count*(rnd(i)*.9+.1)),bottom-top,i%7===0?p.accent:p.fg)}
