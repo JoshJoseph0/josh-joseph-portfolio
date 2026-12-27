@@ -1,0 +1,9 @@
+/* One contextual visual per case, separate from original design evidence. */
+.context-mockup{margin:0 0 clamp(30px,4vw,56px);min-width:0}
+.context-mockup>a{display:block;overflow:hidden;border:1px solid #18191655;background:#e0d7c9;line-height:0}
+.context-mockup img{width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;display:block}
+.context-mockup figcaption{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 24px;align-items:baseline;padding:13px 0 12px;border-bottom:1px solid #18191655;font:400 14px/1.5 Space,Arial,sans-serif;color:var(--muted,#4b4b47)}
+.context-mockup figcaption strong{font:700 12px/1.4 Space,Arial,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:var(--ink,#181916)}
+.context-mockup figcaption a{color:inherit;text-underline-offset:3px}
+.context-mockup>a:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+@media(max-width:720px){.context-mockup{margin-bottom:29px}.context-mockup figcaption{grid-template-columns:1fr;gap:5px;font-size:12px;padding:10px 0}}
