@@ -24,7 +24,7 @@
  function rectangles(){
   const result=[],floor=canvas.getBoundingClientRect(),cam=world?.cameraX||Math.max(0,Number(root.dataset.heroCameraX||0));
   const horizontal=opening.classList.contains('is-horizontal');
-  const selector=horizontal?'.hero-name>span,.hero-role,.hero-cta,.hero-footer,.work-top h2,.work-top p,.work-next,.hero-life-toggle':'.hero-name>span,.hero-role,.hero-cta,.hero-footer,.hero-life-toggle';
+  const selector=horizontal?'.hero-name>span,.hero-role,.hero-proof,.hero-cta,.hero-footer,.work-top h2,.work-top p,.work-next,.hero-life-toggle':'.hero-name>span,.hero-role,.hero-proof,.hero-cta,.hero-footer,.hero-life-toggle';
   for(const el of document.querySelectorAll(selector)){
    const st=getComputedStyle(el);if(st.visibility==='hidden'||Number(st.opacity)<.15)continue;
    const r=el.getBoundingClientRect();

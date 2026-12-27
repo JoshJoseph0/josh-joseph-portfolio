@@ -2,13 +2,13 @@
 (()=>{
  const b=document.body,root=document.documentElement,hero=document.querySelector('.intro-v2'),nav=document.querySelector('.site-nav'),name=document.querySelector('.hero-name'),dock=document.querySelector('.dock-name'),journey=document.querySelector('.lateral-journey'),track=document.querySelector('.lateral-track'),opening=document.querySelector('.intro-journey'),introTrack=document.querySelector('.intro-track');
  if(!hero||!nav||!name||!dock||!opening||!introTrack)return;
- const motion=matchMedia('(prefers-reduced-motion: reduce)'),horiz=matchMedia('(min-width:1050px) and (min-height:650px) and (prefers-reduced-motion:no-preference)'),introHorizontal=matchMedia('(min-height:650px) and (prefers-reduced-motion:no-preference)');
+ const motion=matchMedia('(prefers-reduced-motion: reduce)'),horiz=matchMedia('(min-width:1050px) and (min-height:650px) and (prefers-reduced-motion:no-preference)'),introHorizontal=matchMedia('(min-width:900px) and (min-height:650px) and (prefers-reduced-motion:no-preference)');
  const original=[...name.children],destination=[...dock.children];
  const ghosts=original.map(s=>{const el=document.createElement('span');el.textContent=s.textContent;el.className='name-ghost';el.setAttribute('aria-hidden','true');b.append(el);return el;});
  let scheduled=false,baselines=[],keyboard=false,trackProgress=null,lastFrame=0,lastIntro=-1,lastVisible=null;
  const noMotion=()=>motion.matches||root.dataset.reducedMotion==='true'||keyboard;
  const shortTouch=matchMedia('(max-height:649px) and (pointer:coarse)');
- const animateName=()=>!noMotion()&&!shortTouch.matches;
+ const animateName=()=>!noMotion()&&!shortTouch.matches&&innerWidth>=900;
  const visibleHeight=()=>opening.querySelector('.intro-sticky')?.clientHeight||innerHeight-nav.offsetHeight;
  const clamp=(x,min=0,max=1)=>Math.min(max,Math.max(min,x));
  const ease=x=>x*x*(3-2*x);
