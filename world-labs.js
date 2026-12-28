@@ -30,8 +30,9 @@ function initCard(ex){
  const actions=mk("div","world-actions");
  const label=document.createElement("label");label.textContent=ctl.label;label.htmlFor=ex.id+"-range";
  const range=document.createElement("input");range.type="range";range.id=ex.id+"-range";range.min="0";range.max="100";range.value="52";range.setAttribute("aria-label",(ctl.title||ex.label)+": "+ctl.label);
- const shuffle=mk("button","world-shuffle",ctl.button);shuffle.type="button";shuffle.setAttribute("aria-label",ctl.button+" "+(ctl.title||ex.label));
- actions.append(label,range,shuffle);
+ const staticStudy=ctl.reset||["grooves","typography","offset","stamp"].includes(ex.type);
+ const shuffle=staticStudy?null:mk("button","world-shuffle",ctl.button);
+ actions.append(label,range);if(shuffle){shuffle.type="button";shuffle.setAttribute("aria-label",ctl.button+" "+(ctl.title||ex.label));actions.append(shuffle);}
  const title=mk("h3","world-title",ctl.title||ex.label),desc=mk("p","world-desc",ctl.description||ex.desc);
  const status=mk("output","world-state",ctl.label+" "+range.value+"%");
  status.setAttribute("aria-live","polite");
@@ -39,7 +40,7 @@ function initCard(ex){
  const state={ex,card,canvas,ctx:canvas.getContext("2d"),range,shuffle,status,seed:ex.order*13,phase:0,active:false,hoverX:.5,hoverY:.5,w:400,h:245,ratio:1};
  states.push(state);byId.set(ex.id,state);
  range.addEventListener("input",()=>{state.status.textContent=ctl.label+" "+range.value+"%";draw(state)});
- shuffle.addEventListener("click",()=>{if(ctl.reset){range.value="52";state.status.textContent=ctl.label+" 52%";}else{state.seed=(state.seed+37)%997;state.phase+=1.7;state.status.textContent=ctl.button+" applied";}draw(state)});
+ shuffle?.addEventListener("click",()=>{if(ctl.reset){range.value="52";state.status.textContent=ctl.label+" 52%";}else{state.seed=(state.seed+37)%997;state.phase+=1.7;state.status.textContent=ctl.button+" applied";}draw(state)});
  const move=e=>{const rect=canvas.getBoundingClientRect();state.hoverX=clamp((e.clientX-rect.left)/rect.width,0,1);state.hoverY=clamp((e.clientY-rect.top)/rect.height,0,1);if(!state.active||globalPaused||reduced.matches||e.pointerType==="touch")draw(state)};
  canvas.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.pointerType==="pen")move(e)},{passive:true});
  canvas.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")move(e)},{passive:true});
@@ -53,8 +54,16 @@ function initCard(ex){
 for(const deck of decks){const theme=deck.dataset.worldGrid,entries=all.filter(x=>x.theme===theme&&(!deck.hasAttribute("data-featured-only")||featuredIds.has(x.id))),frag=document.createDocumentFragment();for(const ex of entries)frag.append(initCard(ex));deck.append(frag);}
 const observer="IntersectionObserver" in window?new IntersectionObserver(entries=>{for(const e of entries){const s=byId.get(e.target.id);if(s){s.active=e.isIntersecting&&e.intersectionRatio>.02;if(s.active){s.resize?.();}else if(mobile.matches){s.canvas.width=1;s.canvas.height=1;}}}wake();},{rootMargin:"200px",threshold:[0,.04]}):null;
 for(const s of states){if(observer)observer.observe(s.card);else s.active=true}
-const pause=document.querySelector(".world-motion");
-if(pause)pause.addEventListener("click",()=>{globalPaused=!globalPaused;pause.setAttribute("aria-pressed",String(globalPaused));pause.textContent=globalPaused?"Resume sketches ▶":"Pause sketches Ⅱ";for(const s of states)if(s.active)draw(s);wake()});
+const pause=document.querySelector(".world-motion"),archiveOnly=document.body.classList.contains("lab-page")&&!document.body.classList.contains("portfolio-v2");
+if(pause){
+ if(archiveOnly&&document.documentElement.dataset.reducedMotion==="true"&&!reduced.matches)globalPaused=true;
+ const renderPause=()=>{pause.setAttribute("aria-pressed",String(globalPaused));pause.textContent=globalPaused?"Resume motion":"Pause motion";};
+ renderPause();
+ pause.addEventListener("click",()=>{globalPaused=!globalPaused;renderPause();if(archiveOnly){
+  try{if(localStorage.getItem("portfolio-motion-paused")==="true")localStorage.setItem("portfolio-motion-paused","false");}catch{}
+  document.dispatchEvent(new CustomEvent("portfolio-motion-change",{detail:{paused:globalPaused}}));
+ }for(const s of states)if(s.active)draw(s);wake()});
+}
 function draw(s){
  const c=s.ctx;if(!c||!s.w||!s.h)return;
  const w=s.w,h=s.h,p=themePal[s.ex.theme],t=s.phase,u=Number(s.range.value)/100,seed=s.seed,px=s.hoverX*w,py=s.hoverY*h;
@@ -122,7 +131,7 @@ function draw(s){
   const words=type==="marquee"?"STOKES CROFT ★ ALL NIGHT":type==="stamp"?"CRFT / LIVE":type==="repeat"?"CRFT CRFT CRFT":type==="typography"?"SOUND. SPACE.":"WE ARE CRFT";
   c.save();c.beginPath();c.rect(12,36,w-24,h-52);c.clip();
   if(type==="repeat"){for(let i=0;i<7;i++)text(words,-w*.19+Math.sin(t+i)*u*45,top+i*36,35,i%2?p.fg:p.accent,"left","Impact, sans-serif")}
-  else if(type==="marquee"){for(let i=0;i<4;i++)text(words,(-w*.8+i*w*.65+(t*20)%w),cy+(i-1)*32,25,p.fg,"left","Impact, sans-serif")}
+  else if(type==="marquee"){for(let i=0;i<4;i++)text(words,(-w*.8+i*w*.65+(t*20+u*w*.55)%w),cy+(i-1)*32,25,p.fg,"left","Impact, sans-serif")}
   else {c.translate(cx,cy);c.rotate((u-.5)*.25);c.scale(.9+u*.5,.8+u*.4);text(words,0,4,Math.min(82,w*.118),type==="offset"?p.accent:p.fg,"center","Anton, Impact, sans-serif");if(type==="offset")text(words,4+u*18,7,Math.min(82,w*.145),p.fg,"center","Impact, sans-serif")}
   c.restore();
  }else if(type==="stripes"||type==="barcode"||type==="slice"||type==="grid"){

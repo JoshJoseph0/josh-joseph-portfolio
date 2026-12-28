@@ -58,7 +58,7 @@ const experiments=[
  const item=root.querySelector('.task-item'),toast=root.querySelector('.toast');root.querySelector('.remove').addEventListener('click',()=>{item.hidden=true;toast.hidden=false;root.querySelector('.status').textContent='Nothing is permanent here.';toast.querySelector('button').focus();move(toast,[{transform:'translateY(15px)',opacity:0},{transform:'translateY(0)',opacity:1}]);});toast.querySelector('button').addEventListener('click',()=>{item.hidden=false;toast.hidden=true;root.querySelector('.status').textContent='Back on the table.';root.querySelector('.remove').focus();});
 }},
 {id:'order',title:'Put first things first',kind:'Tools',description:'Reorder a small plan. Buttons make the same action available to a keyboard and a touch screen.',html:`<ol class="stack" style="list-style:none;margin:0;padding:0"><li class="task-item"><span>Make it work</span><button aria-label="Move Make it work up">↑</button></li><li class="task-item"><span>Make it clear</span><button aria-label="Move Make it clear up">↑</button></li><li class="task-item"><span>Make it feel good</span><button aria-label="Move Make it feel good up">↑</button></li></ol><p class="status" role="status">What matters first? Move a step up.</p>`,init:root=>{
- const list=root.querySelector('ol');root.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{const item=button.closest('li'),before=item.previousElementSibling;if(before){const positions=new Map([...list.children].map(row=>[row,row.getBoundingClientRect().top]));list.insertBefore(item,before);for(const row of list.children){const delta=positions.get(row)-row.getBoundingClientRect().top;if(delta)move(row,[{transform:`translateY(${delta}px)`},{transform:'translateY(0)'}],{duration:240});}button.focus();root.querySelector('.status').textContent=`${item.querySelector('span').textContent} moved up.`;}else root.querySelector('.status').textContent='Already at the top.';}));
+ const list=root.querySelector('ol');const sync=()=>[...list.children].forEach((item,i)=>item.querySelector('button').disabled=i===0);sync();root.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{const item=button.closest('li'),before=item.previousElementSibling;if(before){const positions=new Map([...list.children].map(row=>[row,row.getBoundingClientRect().top]));list.insertBefore(item,before);sync();for(const row of list.children){const delta=positions.get(row)-row.getBoundingClientRect().top;if(delta)move(row,[{transform:`translateY(${delta}px)`},{transform:'translateY(0)'}],{duration:240});}const next=item.querySelector('button');if(!next.disabled)next.focus();else before.querySelector('button').focus();root.querySelector('.status').textContent=`${item.querySelector('span').textContent} moved up.`;}else root.querySelector('.status').textContent='Already at the top.';}));
 }},
 {id:'accordion',title:'Open a little thought',kind:'Tools',description:'Native disclosure, with a small reveal. The basics should still feel considered.',html:`<details><summary>Why creative computing?</summary><p>I like moving between how something looks, how it works and what people do with it.</p></details><details><summary>What am I making?</summary><p>Museum stories, desktop tools and ways to explore AI behaviour.</p></details><details><summary>What happens next?</summary><p>Make a version. Try it. Learn what needs changing.</p></details>`,init:root=>{
  root.querySelectorAll('details').forEach(details=>details.addEventListener('toggle',()=>{if(details.open)move(details.querySelector('p'),[{transform:'translateY(-6px)',opacity:.4},{transform:'translateY(0)',opacity:1}],{duration:220});}));
@@ -71,23 +71,17 @@ experiments.push(...extraExperiments);
 const grid=document.querySelector('.lab-grid');
 for(const [index,example] of experiments.entries()){
  const card=document.createElement('article');card.className='lab-card';card.dataset.kind=example.kind;card.id=example.id;card.setAttribute("aria-label",example.title);
- card.innerHTML=`<div class="lab-stage"><div class="demo">${example.html}</div></div><div class="lab-info"><h2>${example.title}</h2><button type="button" class="source-button" data-source="${example.id}" aria-label="View code for ${example.title}">View code ↗</button><p>${example.description}</p><a class="experiment-link" href="#${example.id}" aria-label="Link to ${example.title}">Link to experiment ↗</a></div>`;
+ card.innerHTML=`<div class="lab-stage"><div class="demo">${example.html}</div></div><div class="lab-info"><h2>${example.title}</h2><button type="button" class="source-button" data-source="${example.id}" aria-label="View code for ${example.title}">View code ↗</button><p>${example.description}</p></div>`;
  grid.append(card);example.init(card.querySelector('.demo'));
 }
-const motionButton=document.querySelector('.lab-motion');
-let motionOff=false;
+const motionButton=document.querySelector('.world-motion');
 function syncMotion(){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const globalPaused=document.documentElement.dataset.reducedMotion==='true';
- const off=motionOff||reduced||globalPaused;
- document.body.classList.toggle('no-motion',off);
- if(off)document.getAnimations().forEach(animation=>animation.cancel());
- motionButton.textContent=reduced?'Reduced motion enabled':globalPaused?'Portfolio motion paused':off?'Enable motion':'Pause motion';
- motionButton.setAttribute('aria-label',reduced?'Reduced motion enabled by your device':globalPaused?'Portfolio motion paused. Enable motion in the footer.':off?'Enable experiment motion':'Pause experiment motion');
- motionButton.setAttribute('aria-pressed',String(!off));
- motionButton.disabled=reduced||globalPaused;
+ const paused=document.documentElement.dataset.reducedMotion==='true'||motionButton?.getAttribute('aria-pressed')==='true'||reduced;
+ document.body.classList.toggle('no-motion',paused);
+ if(paused)document.getAnimations().forEach(animation=>animation.cancel());
 }
-motionButton.addEventListener('click',()=>{motionOff=!motionOff;syncMotion();});
+motionButton?.addEventListener('click',()=>requestAnimationFrame(syncMotion));
 document.addEventListener('motionpreference',syncMotion);syncMotion();
 const search=document.querySelector('#experiment-search');
 const initialParams=new URLSearchParams(location.search);
@@ -113,7 +107,7 @@ function filterExperiments(){
  if(query)url.searchParams.set('q',search.value.trim());else url.searchParams.delete('q');
  if(selectedKind!=='All')url.searchParams.set('category',selectedKind);else url.searchParams.delete('category');
  history.replaceState(null,'',url);
- document.querySelector('.clear-experiments').disabled=!search.value;
+ document.querySelector('.clear-experiments').hidden=!search.value;
 }
 search.addEventListener('input',filterExperiments);
 document.querySelector('.reset-experiments').addEventListener('click',()=>{

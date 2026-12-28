@@ -21,7 +21,7 @@
  }
  // Motion preference lives in the footer to keep the introduction focused.
  const footer=document.querySelector('footer');
- if(footer){const settings=document.createElement('div');settings.className='motion-settings';footer.append(settings);makeSetting(settings);}
+ if(footer&&!document.querySelector('.world-motion')){const settings=document.createElement('div');settings.className='motion-settings';footer.append(settings);makeSetting(settings);}
  function settings(){for(const button of buttons){const off=page.dataset.reducedMotion==='true';button.textContent=device.matches?'Reduced motion enabled':off?'Enable motion':'Pause motion';button.setAttribute('aria-pressed',String(off));button.setAttribute('aria-label',device.matches?'Reduced motion enabled by your device':off?'Enable portfolio motion':'Pause portfolio motion');button.disabled=device.matches;}}
  settings();
  // All final content exists in ordinary HTML; cancelled or unsupported effects reveal it immediately.
