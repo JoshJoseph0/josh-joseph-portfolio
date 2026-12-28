@@ -2,18 +2,25 @@
 (()=>{
  const scene=document.querySelector('.intro-sticky'),hero=document.querySelector('#intro'),opening=document.querySelector('.intro-journey'),canvas=scene?.querySelector('.hero-people'),button=scene?.querySelector('.hero-life-toggle');
  if(!canvas||!button||!window.PortfolioCrowd)return;
- const ctx=canvas.getContext('2d');if(!ctx){button.hidden=true;return;}
+ const heroContext=canvas.getContext('2d');if(!heroContext){button.hidden=true;return;}
+ const work=document.querySelector('#work'),workCanvas=document.createElement('canvas');
+ workCanvas.className='hero-people hero-people-work';workCanvas.setAttribute('aria-hidden','true');workCanvas.hidden=true;work.append(workCanvas);
+ const workContext=workCanvas.getContext('2d');let ctx=heroContext;
+ hero.append(canvas);
+ let heroVisible=true,workVisible=false,heroMasks=[],workMasks=[];
  const root=document.documentElement,reduced=matchMedia('(prefers-reduced-motion: reduce)'),{CrowdWorld}=PortfolioCrowd;
- let world=null,width=0,height=0,ratio=1,frame=0,last=0,visible=true,paused=false,fontsReady=false,measureAt=0,reportAt=0,pointer=null,shadow,worldSpan=0;
+ let world=null,width=0,height=0,ratio=1,frame=0,last=0,visible=true,paused=false,fontsReady=false,reportAt=0,pointer=null,shadow,worldSpan=0;
  const mobile=matchMedia('(max-width: 700px), (max-width: 900px) and (pointer: coarse)');
  const motionOff=()=>paused||reduced.matches||root.dataset.reducedMotion==='true'||root.dataset.input==='keyboard';
  const inScene=()=>root.dataset.heroMotionActive!=='false';
  const progress=()=>Math.max(0,Math.min(1,Number(root.dataset.heroSceneProgress||0)));
+ const horizontal=()=>opening.classList.contains('is-horizontal');
+ // The two surfaces live behind their own panel's DOM content. The walking world
+ // remains continuous across the panel boundary; only the viewport moves.
  function placeCanvas(){
-  const parent=opening.classList.contains('is-horizontal')?scene:hero;
-  const changed=canvas.parentElement!==parent;
-  if(changed){parent.append(canvas,button);}
-  return changed;
+  const parent=horizontal()?scene:hero;
+  if(button.parentElement!==parent)parent.append(button);
+  workCanvas.hidden=!horizontal();
  }
  function camera(){
   if(!world)return;
@@ -21,31 +28,32 @@
   // People move independently; nearby walkers may glance towards the pointer.
   if(pointer&&!motionOff()&&progress()<.18)world.pointer={x:pointer.x+world.cameraX,y:pointer.y};else world.pointer=null;
  }
- function rectangles(){
-  const result=[],floor=canvas.getBoundingClientRect(),cam=world?.cameraX||Math.max(0,Number(root.dataset.heroCameraX||0));
-  const horizontal=opening.classList.contains('is-horizontal');
-  const selector=horizontal?'.hero-name>span,.hero-role,.hero-proof,.hero-cta,.hero-footer,.work-top h2,.work-top p,.work-next,.hero-life-toggle':'.hero-name>span,.hero-role,.hero-proof,.hero-cta,.hero-footer,.hero-life-toggle';
-  for(const el of document.querySelectorAll(selector)){
-   const st=getComputedStyle(el);if(st.visibility==='hidden'||Number(st.opacity)<.15)continue;
+ function prepareSurface(surface,context,w,h){
+  if(!context)return;
+  surface.style.width=w+'px';surface.style.height=h+'px';
+  const bw=Math.round(w*ratio),bh=Math.round(h*ratio);
+  if(surface.width!==bw||surface.height!==bh){surface.width=bw;surface.height=bh;}
+  context.setTransform(ratio,0,0,ratio,0,0);
+ }
+ function textMasks(panel,selector){
+  const base=panel.getBoundingClientRect();
+  return [...panel.querySelectorAll(selector)].map(el=>{
    const r=el.getBoundingClientRect();
-   if(!r.width||r.bottom<floor.top||r.top>floor.bottom)continue;
-   result.push({x:r.left-floor.left+cam-9,y:r.top-floor.top-5,w:r.width+18,h:r.height+38});
-  }
-  return result;
+   return {x:r.left-base.left-panel.clientLeft-3,y:r.top-base.top-panel.clientTop-3,w:r.width+6,h:r.height+6,role:!!el.closest('.hero-role'),cta:!!el.closest('.hero-cta')};
+  }).filter(r=>r.w>6&&r.h>6);
  }
  function resize(){
   if(!fontsReady)return;
-  const moved=placeCanvas(),parent=canvas.parentElement;
-  const span=opening.classList.contains('is-horizontal')?2:1;
-  const w=Math.max(1,parent.clientWidth),h=Math.max(1,parent.clientHeight),changed=!world||moved||w!==width||h!==height||span!==worldSpan;
-  canvas.style.height=h+'px';canvas.style.width=w+'px';
+  placeCanvas();
+  const span=horizontal()?2:1;
+  const w=Math.max(1,hero.clientWidth),h=Math.max(1,hero.clientHeight),changed=!world||w!==width||h!==height||span!==worldSpan;
   width=w;height=h;worldSpan=span;ratio=Math.min(devicePixelRatio||1,mobile.matches?1.35:2);
-  const bw=Math.round(width*ratio),bh=Math.round(height*ratio);
-  if(canvas.width!==bw||canvas.height!==bh){canvas.width=bw;canvas.height=bh;}
-  ctx.setTransform(ratio,0,0,ratio,0,0);
-  shadow=ctx.createRadialGradient(-3,1,0,-3,1,15);shadow.addColorStop(0,'#40372b22');shadow.addColorStop(1,'#40372b00');
-  if(changed){world=null;world=new CrowdWorld(width,height,{span,obstacles:rectangles()});}
-  camera();world.setObstacles(rectangles());draw();sync();
+  prepareSurface(canvas,heroContext,w,h);
+  if(horizontal())prepareSurface(workCanvas,workContext,Math.max(1,work.clientWidth),Math.max(1,work.clientHeight));
+  heroMasks=textMasks(hero,'.hero-kicker,.hero-description,.hero-proof strong,.hero-proof span,.hero-cta .quiet-arrow,.hero-footer span');
+  workMasks=textMasks(work,'.work-top>p,.work-next');
+  if(changed)world=new CrowdWorld(width,height,{span,obstacles:[]});
+  camera();draw();sync();
  }
  function line(points,color,size){ctx.strokeStyle=color;ctx.lineWidth=size;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();}
  function foot(cycle,strength){
@@ -79,9 +87,34 @@
   if(p.hair===3){ctx.beginPath();ctx.ellipse(lean-dx*2,-33-bob,1.1,1.7,0,0,Math.PI*2);ctx.fill();}
   ctx.restore();
  }
+ function paintPanel(surface,context,offset,visiblePeople,masks){
+  if(!context)return;
+  ctx=context;const w=surface.width/ratio,h=surface.height/ratio;
+  ctx.clearRect(0,0,w,h);
+  shadow=ctx.createRadialGradient(-3,1,0,-3,1,15);
+  shadow.addColorStop(0,'#40372b22');shadow.addColorStop(1,'#40372b00');
+  // Convert the shared camera-relative sample to panel-local coordinates.
+  // No obstacles or all-or-nothing filtering: real DOM glyphs and opaque
+  // elements cover just the pixels they occupy.
+  for(const {p,q} of visiblePeople){
+   const x=q.x+world.cameraX-offset;
+   if(x>-32&&x<w+32)person(p,{...q,x});
+  }
+  // Smaller copy needs a clear reading surface. Clip the actual pixels
+  // underneath each text block (never hide the entire walker by its centre).
+  ctx.save();ctx.globalCompositeOperation='destination-out';ctx.fillStyle='#000';
+  for(const m of masks){
+   ctx.globalAlpha=m.role?Number(hero.style.getPropertyValue('--role-visibility')||1):m.cta?Number(hero.style.getPropertyValue('--cta-visibility')||1):1;
+   ctx.fillRect(m.x,m.y,m.w,m.h);
+  }
+  ctx.restore();
+ }
  function draw(){
-  if(!world)return;camera();ctx.clearRect(0,0,width,height);const visiblePeople=world.visible().filter(p=>!world.obstacles.some(r=>p.x>r.x-5&&p.x<r.x+r.w+5&&p.y>r.y-3&&p.y<r.y+r.h+8));visiblePeople.map(p=>({p,q:world.sample(p)})).sort((a,b)=>a.q.y-b.q.y).forEach(({p,q})=>person(p,q));
-  canvas.dataset.sittingPeople=String(visiblePeople.filter(p=>p.sitBlend>.5).length);canvas.dataset.textingPeople=String(visiblePeople.filter(p=>p.phoneBlend>.5).length);canvas.dataset.visiblePeople=String(visiblePeople.length);canvas.dataset.cameraX=world.cameraX.toFixed(1);canvas.dataset.followingPeople=String(world.pointer?world.people.filter(p=>p.followingPointer&&!p.held).length:0);canvas.dataset.walkerCount=String(world.people.length);pickup?.paint();
+  if(!world)return;camera();
+  const walkers=world.visible(),visiblePeople=walkers.map(p=>({p,q:world.sample(p)})).sort((a,b)=>a.q.y-b.q.y);
+  paintPanel(canvas,heroContext,0,visiblePeople,heroMasks);
+  if(horizontal())paintPanel(workCanvas,workContext,width+work.clientLeft,visiblePeople,workMasks);
+  canvas.dataset.sittingPeople=String(walkers.filter(p=>p.sitBlend>.5).length);canvas.dataset.textingPeople=String(walkers.filter(p=>p.phoneBlend>.5).length);canvas.dataset.visiblePeople=String(walkers.length);canvas.dataset.cameraX=world.cameraX.toFixed(1);canvas.dataset.followingPeople=String(world.pointer?world.people.filter(p=>p.followingPointer&&!p.held).length:0);canvas.dataset.walkerCount=String(world.people.length);
  }
  function report(){
   canvas.dataset.hitTargets=JSON.stringify(world.visible().map(p=>{const q=world.sample(p);return {id:p.id,x:+q.x.toFixed(1),y:+q.y.toFixed(1)};}));
@@ -92,21 +125,19 @@
   frame=0;if(!world||motionOff()||!visible||document.hidden||!inScene()){last=0;draw();return;}
   if(mobile.matches&&last&&stamp-last<29){frame=requestAnimationFrame(tick);return;}
   camera();const dt=last?Math.min((stamp-last)/1000,.1):0;last=stamp;
-  if(stamp-measureAt>(mobile.matches?240:130)){world.setObstacles(rectangles());measureAt=stamp;}
   world.advance(dt);draw();if(stamp-reportAt>350){report();reportAt=stamp;}frame=requestAnimationFrame(tick);
  }
  function sync(){
-  if(placeCanvas()&&fontsReady){resize();return;}cancelAnimationFrame(frame);frame=0;last=0;const off=motionOff();button.disabled=reduced.matches||root.dataset.reducedMotion==='true';button.textContent=button.disabled?'Reduced motion':paused?'Let people walk':'Pause people';button.setAttribute('aria-pressed',String(off));
+  placeCanvas();if(fontsReady&&world&&worldSpan!==(horizontal()?2:1)){resize();return;}visible=heroVisible||(horizontal()&&workVisible);cancelAnimationFrame(frame);frame=0;last=0;const off=motionOff();button.disabled=reduced.matches||root.dataset.reducedMotion==='true';button.textContent=button.disabled?'Reduced motion':paused?'Let people walk':'Pause people';button.setAttribute('aria-pressed',String(off));
   canvas.dataset.motionState=off?'paused':visible&&!document.hidden&&inScene()?'walking':'idle';
   draw();if(world&&!off&&visible&&!document.hidden&&inScene())frame=requestAnimationFrame(tick);
  }
- const pickup=null;
  button.addEventListener('click',()=>{paused=!paused;sync();});
- scene.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.target.closest('a,button,input,select,textarea')){pointer=null;return;}const r=canvas.getBoundingClientRect();pointer={x:e.clientX-r.left,y:e.clientY-r.top};},{passive:true});scene.addEventListener('pointerleave',()=>{pointer=null;});
+ scene.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.target.closest('a,button,input,select,textarea')){pointer=null;return;}const r=(horizontal()?scene:hero).getBoundingClientRect();pointer={x:e.clientX-r.left,y:e.clientY-r.top};},{passive:true});scene.addEventListener('pointerleave',()=>{pointer=null;});
  // The walking loop already paints the latest camera each frame. Paused scenes still follow scroll.
  addEventListener('blur',()=>{pointer=null;});
- document.addEventListener('heroscenechange',()=>{if(placeCanvas()){resize();return;}if(world){camera();world.setObstacles(rectangles());}if(!frame)draw();});document.addEventListener('herovisibility',sync);
+ document.addEventListener('heroscenechange',()=>{if(world&&worldSpan!==(horizontal()?2:1)){resize();return;}if(world)camera();if(!frame)draw();});document.addEventListener('herovisibility',sync);
  document.addEventListener('motionpreference',sync);document.addEventListener('visibilitychange',sync);document.addEventListener('keydown',sync);document.addEventListener('pointerdown',sync);reduced.addEventListener('change',sync);
- new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();},{threshold:.01}).observe(canvas);
- new ResizeObserver(resize).observe(scene);mobile.addEventListener('change',resize);document.fonts.ready.then(()=>{fontsReady=true;resize();});addEventListener('pagehide',()=>cancelAnimationFrame(frame));addEventListener('pageshow',sync);
+ const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.target===hero)heroVisible=entry.isIntersecting;else if(entry.target===work)workVisible=entry.isIntersecting;}sync();},{threshold:.01});observer.observe(hero);observer.observe(work);
+ const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(scene);resizeObserver.observe(hero);mobile.addEventListener('change',resize);document.fonts.ready.then(()=>{fontsReady=true;resize();});addEventListener('pagehide',()=>cancelAnimationFrame(frame));addEventListener('pageshow',sync);
 })();

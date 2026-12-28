@@ -1,0 +1,8 @@
+/* Real foreground occlusion: the people occupy the space between the
+   textured poster background and the DOM's type, image and controls. */
+.portfolio-v2 .intro-v2,.portfolio-v2 .work-cover{isolation:isolate}
+.portfolio-v2 .hero-people{z-index:1;pointer-events:none}
+.portfolio-v2 .hero-people[hidden]{display:none}
+.portfolio-v2 .hero-grid,.portfolio-v2 .work-top{position:relative;z-index:2}
+.portfolio-v2 .hero-footer{z-index:2}
+.portfolio-v2 .hero-life-toggle{z-index:6}
