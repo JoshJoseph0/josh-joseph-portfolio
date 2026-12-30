@@ -11,25 +11,43 @@
   groups.forEach(g=>g.style.transform=`scaleX(${scale})`);
  };
  if(art){new ResizeObserver(fit).observe(art);document.fonts.ready.then(fit);fit();}
- const pulseLetter=el=>{if(reduce.matches)return;el.classList.add('is-pressed');clearTimeout(el._bounce);el._bounce=setTimeout(()=>el.classList.remove('is-pressed'),170)};
- document.querySelectorAll('.name-letter').forEach(el=>{
-  el.addEventListener('click',()=>pulseLetter(el));
-  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pulseLetter(el)}});
+ // A letter behaves like a rubber print: compress, jump, land, rebound.
+ const letters=[...document.querySelectorAll('.name-letter')];
+ const letterBounce=(el,small=false,delay=0)=>{
+  if(reduce.matches)return;
+  const face=el.querySelector('.letter-face');if(!face)return;
+  const from=getComputedStyle(face).transform;
+  face._bounceAnimation?.cancel();
+  const h=small ? .035:.105;
+  face._bounceAnimation=face.animate([
+   {transform:from==='none'?'translateY(0) scale(1)':from,offset:0,easing:'cubic-bezier(.4,0,.8,.5)'},
+   {transform:`translateY(${h*.45}em) scale(${small?1.025:1.10},${small ? .96:.83})`,offset:.17,easing:'cubic-bezier(.12,.75,.28,1)'},
+   {transform:`translateY(-${h}em) scale(${small ? .985:.91},${small?1.025:1.13})`,offset:.45,easing:'cubic-bezier(.55,0,.9,.45)'},
+   {transform:`translateY(${h*.28}em) scale(${small?1.012:1.065},${small ? .98:.90})`,offset:.68,easing:'cubic-bezier(.14,.65,.3,1)'},
+   {transform:`translateY(-${h*.20}em) scale(.99,1.025)`,offset:.84},
+   {transform:'translateY(0) scale(1)',offset:1}
+  ],{duration:small?390:550,delay,fill:'none'});
+ };
+ letters.forEach(el=>{
+  el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')letterBounce(el)});
+  const press=()=>{letterBounce(el);const group=[...el.parentElement.querySelectorAll('.name-letter')],i=group.indexOf(el);if(group[i-1])letterBounce(group[i-1],true,45);if(group[i+1])letterBounce(group[i+1],true,65)};
+  el.addEventListener('click',press);
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();press()}});
  });
  const easing='cubic-bezier(.22,1,.36,1)';
  const anim=(el,keyframes,duration=520,ease=easing)=>{
   if(!el||reduce.matches)return;
-  el.getAnimations().forEach(a=>a.cancel());
-  el.animate(keyframes,{duration,easing:ease,fill:'none'});
+  el._stickerMotion?.cancel();
+  el._stickerMotion=el.animate(keyframes,{duration,easing:ease,fill:'none'});
  };
  const tr=(...values)=>values.map(transform=>({transform}));
  const opacity=(...values)=>values.map(opacity=>({opacity}));
  const effects={
-  sun:(r,a,s)=>anim(r,tr('rotate(0)','rotate(220deg)','rotate(360deg)'),850),
+  sun:(r,a,s)=>anim(r,tr('rotate(0)','rotate(-18deg) scale(.96)','rotate(210deg) scale(1.05)','rotate(367deg)','rotate(360deg)'),770),
   moon:(r,a,s)=>anim(r,[{transform:'scale(1)',opacity:1},{transform:'scale(1.6) rotate(45deg)',opacity:.2},{transform:'scale(.75) rotate(90deg)',opacity:1},{transform:'scale(1)'}],760),
   saturn:(r,a,s)=>anim(r,tr('rotate(0) scaleY(1)','rotate(-28deg) scaleY(.72)','rotate(18deg) scaleY(1.1)','rotate(0) scaleY(1)'),700),
   vinyl:(r,a,s)=>anim(r,tr('rotate(0)','rotate(720deg)'),1050,'cubic-bezier(.13,.55,.3,1)'),
-  bolt:(r,a,s)=>{anim(r,tr('translateX(0)','translateX(-7px) skewX(-14deg)','translateX(8px) skewX(14deg)','translateX(-4px)','translateX(0)'),350,'linear');anim(a,opacity(1,0,1,0,1),420,'steps(4,end)')},
+  bolt:(r,a,s)=>{anim(r,tr('translateX(0)','translateX(-7px) skewX(-14deg)','translateX(8px) skewX(14deg)','translateX(-4px)','translateX(0)'),350,'linear');anim(a,opacity(1,.32,1),420,'ease-out')},
   code:(r,a,s)=>{anim(r,tr('scaleX(1)','scaleX(1.4)','scaleX(.85)','scaleX(1)'),520);anim(a,tr('rotate(0)','rotate(30deg)','rotate(-15deg)','rotate(0)'),520)},
   flower:(r,a,s)=>anim(r,tr('rotate(0) scale(1)','rotate(90deg) scale(1.1)','rotate(190deg) scale(.95)','rotate(360deg) scale(1)'),850),
   wink:(r,a,s)=>anim(r,tr('scaleY(1)','scaleY(.08)','scaleY(.08)','scaleY(1)'),470),
@@ -57,12 +75,36 @@
   button.dataset.activated='true';clearTimeout(button._effectTimer);button._effectTimer=setTimeout(()=>delete button.dataset.activated,1100);
   if(reduce.matches)return;
   button._squash?.cancel();
-  button._squash=button.animate([{scale:'1'},{scale:'1.14 .86'},{scale:'.93 1.09'},{scale:'1.035 .97'},{scale:'1'}],{duration:520,easing:'cubic-bezier(.22,.8,.35,1)',fill:'none'});
+  button._squash=button.animate([{scale:'1',offset:0},{scale:'1.12 .86',offset:.16},{scale:'.94 1.13',offset:.39},{scale:'1.045 .95',offset:.68},{scale:'1',offset:1}],{duration:430,easing:'cubic-bezier(.25,.65,.35,1)',fill:'none'});
   const effect=effects[button.dataset.effect];if(effect)effect(r,a,svg);
   button.dataset.playCount=String(Number(button.dataset.playCount||0)+1);
  }
+ // Deliberate hover previews the character, a click always plays the full action.
  document.querySelectorAll('.studio-sticker').forEach(button=>{
-  button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')run(button)});
-  button.addEventListener('click',()=>run(button));
+  let timer=0;
+  button.addEventListener('pointerenter',e=>{
+   if(e.pointerType!=='mouse'||reduce.matches)return;
+   clearTimeout(timer);timer=setTimeout(()=>{if(button.matches(':hover')&&!button.dataset.activated)run(button)},230);
+  });
+  button.addEventListener('pointerleave',()=>clearTimeout(timer));
+  button.addEventListener('click',()=>{clearTimeout(timer);run(button)});
  });
+ // Googly eyes look at the visitor, but only inside the active board and only
+ // in response to actual pointer movement. No perpetual animation loop.
+ const stage=document.querySelector('#boards'),eyes=[...document.querySelectorAll('.effect-eyes svg .react')];
+ let pointer=null,eyeFrame=0;
+ const resetEyes=()=>{for(const eye of eyes)eye.style.translate='0px 0px'};
+ function look(){
+  eyeFrame=0;if(!pointer||reduce.matches){resetEyes();return;}
+  for(const eye of eyes){
+   const slot=eye.closest('.slot');if(slot?.getAttribute('aria-hidden')==='true'){eye.style.translate='0px 0px';continue}
+   const box=eye.closest('svg').getBoundingClientRect(),x=pointer.x-(box.left+box.width/2),y=pointer.y-(box.top+box.height/2),d=Math.hypot(x,y);
+   if(d>240){eye.style.translate='0px 0px';continue}
+   const amount=Math.min(5,Math.max(0,d*.055));
+   eye.style.translate= d>1? (x/d*amount).toFixed(2)+'px '+(y/d*amount).toFixed(2)+'px':'0px 0px';
+  }
+ }
+ stage?.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||reduce.matches)return;pointer={x:e.clientX,y:e.clientY};if(!eyeFrame)eyeFrame=requestAnimationFrame(look)},{passive:true});
+ stage?.addEventListener('pointerleave',()=>{pointer=null;resetEyes()});
+ reduce.addEventListener('change',()=>{if(reduce.matches){resetEyes();document.querySelectorAll('.studio-sticker,.studio-sticker svg *, .letter-face').forEach(el=>el.getAnimations().forEach(a=>a.cancel()))}});
 })();
