@@ -51,7 +51,7 @@ function initCard(ex){
  requestAnimationFrame(resize);
  return card;
 }
-for(const deck of decks){const theme=deck.dataset.worldGrid,entries=all.filter(x=>x.theme===theme&&(!deck.hasAttribute("data-featured-only")||featuredIds.has(x.id))),frag=document.createDocumentFragment();for(const ex of entries)frag.append(initCard(ex));deck.append(frag);}
+for(const deck of decks){const theme=deck.dataset.worldGrid,entries=all.filter(x=>x.theme===theme&&(deck.dataset.selected?deck.dataset.selected.split(',').includes(x.id):!deck.hasAttribute("data-featured-only")||featuredIds.has(x.id))),frag=document.createDocumentFragment();for(const ex of entries)frag.append(initCard(ex));deck.append(frag);}
 const observer="IntersectionObserver" in window?new IntersectionObserver(entries=>{for(const e of entries){const s=byId.get(e.target.id);if(s){s.active=e.isIntersecting&&e.intersectionRatio>.02;if(s.active){s.resize?.();}else if(mobile.matches){s.canvas.width=1;s.canvas.height=1;}}}wake();},{rootMargin:"200px",threshold:[0,.04]}):null;
 for(const s of states){if(observer)observer.observe(s.card);else s.active=true}
 const pause=document.querySelector(".world-motion"),archiveOnly=document.body.classList.contains("lab-page")&&!document.body.classList.contains("portfolio-v2");

@@ -68,6 +68,8 @@ const experiments=[
 }}
 ];
 experiments.push(...extraExperiments);
+const curatedIds=document.body.dataset.selectedInteractions?.split(',');
+if(curatedIds){for(let i=experiments.length-1;i>=0;i--)if(!curatedIds.includes(experiments[i].id))experiments.splice(i,1);}
 const grid=document.querySelector('.lab-grid');
 for(const [index,example] of experiments.entries()){
  const card=document.createElement('article');card.className='lab-card';card.dataset.kind=example.kind;card.id=example.id;card.setAttribute("aria-label",example.title);
