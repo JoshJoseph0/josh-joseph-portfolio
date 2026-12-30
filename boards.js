@@ -44,6 +44,7 @@
   position=resistance(drag.from-dx/step);draw();
  }
  function endDrag(e){
+  if(e.type==="lostpointercapture"&&e.target!==stage)return;
   if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;stage.dataset.dragging='false';
   if(!d.active)return;
   clickGuard=performance.now()+350;try{stage.releasePointerCapture(e.pointerId)}catch{}
@@ -64,7 +65,7 @@
   const pin=item.querySelector('.pushpin');if(!pin)continue;
   pin.addEventListener('pointerdown',e=>{if(e.button!==0||pinDrag)return;e.preventDefault();e.stopPropagation();const o=offsets(item);pinDrag={id:e.pointerId,item,pin,x:e.clientX,y:e.clientY,ox:o.x,oy:o.y};item.style.zIndex=String(++stack);item.classList.add('is-dragging');pin.setPointerCapture(e.pointerId)});
   pin.addEventListener('pointermove',e=>{if(!pinDrag||e.pointerId!==pinDrag.id)return;e.preventDefault();e.stopPropagation();const d=pinDrag,b=limit(item,d.ox+e.clientX-d.x,d.oy+e.clientY-d.y);set(item,b.x,b.y)});
-  const release=e=>{if(!pinDrag||e.pointerId!==pinDrag.id)return;e.stopPropagation();pinDrag=null;item.classList.remove('is-dragging');item.classList.add('is-repinning');setTimeout(()=>item.classList.remove('is-repinning'),420);try{pin.releasePointerCapture(e.pointerId)}catch{}};
+  const release=e=>{if(e.type==="lostpointercapture"&&e.target!==pin)return;if(!pinDrag||e.pointerId!==pinDrag.id)return;e.stopPropagation();pinDrag=null;item.classList.remove('is-dragging');item.classList.add('is-repinning');setTimeout(()=>item.classList.remove('is-repinning'),420);try{pin.releasePointerCapture(e.pointerId)}catch{}};
   pin.addEventListener('pointerup',release);pin.addEventListener('pointercancel',release);pin.addEventListener('lostpointercapture',release);
   pin.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(e.key))return;e.stopPropagation();e.preventDefault();if(e.key==='Home'){reset(item);return}const o=offsets(item),n=e.shiftKey?28:12,b=limit(item,o.x+(e.key==='ArrowLeft'?-n:e.key==='ArrowRight'?n:0),o.y+(e.key==='ArrowUp'?-n:e.key==='ArrowDown'?n:0));item.style.zIndex=String(++stack);set(item,b.x,b.y)});
  }
