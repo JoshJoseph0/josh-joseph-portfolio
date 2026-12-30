@@ -2,13 +2,13 @@
    The two references inform colour roles and numbered project rows only;
    case-study deliverables, illustrations and themed experiments retain their identities. */
 :root{
-  --palette-mint:#6affaf;
+  --palette-mint:#ff5c1b;
   --palette-yellow:#eaff4d;
   --palette-violet:#c175ff;
   --palette-paper:#fff;
   --palette-ink:#111;
   --palette-soft:#f2f5f3;
-  --palette-mint-ink:#075b37;
+  --palette-mint-ink:#78300d;
   --palette-violet-ink:#6430a0;
   --paper:var(--palette-paper);
   --ink:var(--palette-ink);

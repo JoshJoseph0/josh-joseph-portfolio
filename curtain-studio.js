@@ -1,6 +1,7 @@
 'use strict';
 (()=>{
  const root=document.documentElement,main=document.querySelector('.studio-scroll'),stage=document.querySelector('.studio-stage');
+ const ropeRange=document.querySelector('#rope-range'),ropeControl=document.querySelector('.rope-scroll');
  const scenes={intro:document.querySelector('#intro'),work:document.querySelector('#work'),play:document.querySelector('#play')};
  if(!main||!stage||!scenes.work)return;
  const mq=matchMedia('(prefers-reduced-motion:no-preference)');
@@ -23,8 +24,11 @@
   if(!cinematic){Object.values(scenes).forEach(el=>{el.inert=false;el.removeAttribute('aria-hidden');});stage.style.removeProperty('--work-y');stage.style.removeProperty('--play-y');}
   render();
  }
+ function syncRope(){
+  if(!ropeRange||!ropeControl)return;const total=Math.max(1,document.documentElement.scrollHeight-innerHeight),progress=clamp(scrollY/total);ropeControl.style.setProperty('--p',progress.toFixed(5));ropeControl.dataset.start=String(progress<.065);ropeRange.value=String(Math.round(progress*1000));const name=cinematic?(stage.dataset.scene==='play'?'Design experiments':stage.dataset.scene==='work'?'My work':'Name'):'Portfolio';ropeRange.setAttribute('aria-valuetext',name+', '+Math.round(progress*100)+' percent');
+ }
  function render(){
-  queued=false;
+  queued=false;syncRope();
   if(!cinematic)return;
   const y=Math.max(0,scrollY-main.offsetTop);
   const p=clamp(y/geometry.distance),q=clamp((y-geometry.start2)/geometry.distance);
@@ -43,7 +47,7 @@
    el.inert=!!hide;
    if(hide)el.setAttribute('aria-hidden','true');else el.removeAttribute('aria-hidden');
   }
-  state(scenes.intro,p>.72);state(scenes.work,p<.985||q>.72);state(scenes.play,q<.985);
+  state(scenes.intro,p>.72);state(scenes.work,p<.985||q>.72);state(scenes.play,q<.985);syncRope();
  }
  function tick(){if(!queued){queued=true;requestAnimationFrame(render);}}
  function stageFor(el){return el?.closest('#play')?'play':el?.closest('#work')?'work':'intro';}
@@ -81,34 +85,10 @@
   reveal(stageFor(el),{immediate:true,el});
  }
  addEventListener('scroll',tick,{passive:true});addEventListener('resize',dimensions,{passive:true});mq.addEventListener('change',dimensions);
- // Buttons can be clicked, dragged, or activated with Enter/Space.
- for(const button of document.querySelectorAll('[data-pull]')){
-  let ignoreClick=false;
-  button.addEventListener('pointerdown',e=>{
-   if(e.button!==0||activePull)return;
-   stopScroll();activePull={button,id:e.pointerId,y:e.clientY,start:scrollY,moved:false,chapter:button.dataset.pull};
-   button.setPointerCapture(e.pointerId);button.classList.add('is-tugging');
-  });
-  button.addEventListener('pointermove',e=>{
-   const p=activePull;if(!p||p.id!==e.pointerId||p.button!==button)return;
-   const dy=clamp(e.clientY-p.y,0,210);
-   if(dy>4)p.moved=true;
-   button.style.setProperty('--tug',Math.min(dy*.48,54)+'px');
-   if(p.moved){
-    const dest=target(p.chapter),travel=dest-p.start;
-    window.scrollTo({top:p.start+travel*clamp(dy/135),behavior:'instant'});render();
-   }
-  });
-  function end(e,cancelled=false){
-   const p=activePull;if(!p||p.button!==button||p.id!==e.pointerId)return;
-   activePull=null;button.classList.remove('is-tugging');button.style.setProperty('--tug','0px');
-   if(button.hasPointerCapture(e.pointerId))button.releasePointerCapture(e.pointerId);
-   if(p.moved){button.blur();ignoreClick=true;setTimeout(()=>ignoreClick=false,400);if(cancelled)window.scrollTo({top:p.start,behavior:'instant'});else reveal(p.chapter);}
-   render();
-  }
-  button.addEventListener('pointerup',e=>end(e));button.addEventListener('pointercancel',e=>end(e,true));
-  button.addEventListener('lostpointercapture',e=>{if(activePull?.button===button)end(e,true);});
-  button.addEventListener('click',e=>{if(ignoreClick){e.preventDefault();return;}if(e.detail!==0)button.blur();reveal(button.dataset.pull,{focus:e.detail===0});});
+ // The native range is a continuous scroll scrubber, not a chapter toggle.
+ if(ropeRange){
+  ropeRange.addEventListener('pointerdown',()=>{stopScroll();userInteracted=true;});
+  ropeRange.addEventListener('input',()=>{stopScroll();userInteracted=true;const ratio=Number(ropeRange.value)/1000;const max=Math.max(0,document.documentElement.scrollHeight-innerHeight);window.scrollTo({top:max*ratio,behavior:'instant'});render();});
  }
  document.addEventListener('click',e=>{
   const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
