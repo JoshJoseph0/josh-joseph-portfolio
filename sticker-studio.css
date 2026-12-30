@@ -209,3 +209,51 @@
  #work .effect-cassette{left:33%;top:3%;width:6.5%}
  #work .effect-plane{left:39.5%;top:65%;width:6.5%}
 }
+/* A set of four independent pinned contact decals, rather than a contact box.
+   Each sticker is both a working link and a movable physical object. */
+#intro .personal-collage{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;align-content:stretch;align-items:start;height:100%;gap:clamp(17px,2vw,28px);padding-bottom:7px}
+#intro .personal-intro{padding:clamp(13px,1.5vw,20px);align-self:center}
+#intro .personal-intro .bio-main{margin:0 0 13px}
+#intro .personal-collage .portrait-polaroid{max-width:230px!important;align-self:start}
+#intro .personal-collage .portrait-polaroid .film-window{aspect-ratio:1.12}
+#intro .personal-memories{align-self:center;grid-column:1/-1;gap:clamp(10px,1.5vw,20px)}
+#intro .personal-memories .film-window{aspect-ratio:1.38}
+.contact-stickers{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;align-self:end;gap:clamp(5px,1vw,14px);padding:9px 1px 4px;min-width:0}
+#intro .contact-stickers .contact-sticker{position:relative!important;inset:auto!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;z-index:3;--pin-x:51%;--pin-y:-11px;isolation:isolate;touch-action:pan-y}
+#intro .contact-stickers .contact-sticker::before,#intro .contact-stickers .contact-sticker::after{display:none}
+#intro .contact-stickers .contact-sticker a{display:block;position:relative;z-index:1;width:100%;line-height:0;text-decoration:none;touch-action:pan-y}
+#intro .contact-stickers .contact-sticker a svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(2px 4px 2px #3b1b1d75);transform-origin:center center;transition:transform .35s cubic-bezier(.2,1.7,.4,1)}
+.contact-type{font-family:V2Anybody,Space,Arial,sans-serif;font-weight:900;font-variation-settings:"wdth" 85,"wght" 900;letter-spacing:-.035em}
+#intro .contact-stickers .contact-sticker a:hover svg{transform:translateY(-3px) rotate(-2deg) scale(1.045)}
+#intro .contact-stickers .contact-sticker a:active svg{transform:scale(.94)}
+#intro .contact-stickers .contact-sticker .pushpin{z-index:8}
+#intro .contact-stickers .contact-sticker.is-dragging a svg{filter:drop-shadow(6px 10px 3px #3b1b1d70)}
+@media(min-width:1050px) and (min-height:690px){
+ #intro .personal-collage{height:100%;min-height:0}
+ #intro .personal-collage .portrait-polaroid{max-width:240px!important}
+}
+@media(min-width:1050px) and (max-height:810px){
+ #intro .personal-collage{gap:17px}
+ #intro .personal-collage .portrait-polaroid{max-width:195px!important}
+ #intro .personal-memories .film-window{aspect-ratio:1.65}
+}
+@media(max-width:1049px){
+ #intro .personal-collage{height:auto;grid-template-rows:auto;align-content:start;gap:20px 14px}
+ #intro .personal-collage .portrait-polaroid{max-width:100%!important;width:min(100%,240px)!important}
+ #intro .personal-memories .film-window{aspect-ratio:1.3}
+ .contact-stickers{padding-top:12px;gap:12px}
+}
+@media(max-width:520px){
+ #intro .personal-collage{gap:16px 10px}
+ #intro .personal-intro{padding:12px 10px}
+ #intro .personal-intro .bio-main{margin-bottom:9px}
+ .contact-stickers{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px;padding:8px 5px 12px}
+}
+@media(prefers-reduced-motion:reduce){#intro .contact-stickers .contact-sticker a svg{transition:none}#intro .contact-stickers .contact-sticker a:hover svg{transform:none}}
+/* Keep the existing #cv deep link without inheriting its former full-width card. */
+#intro #cv.contact-sticker{grid-column:auto!important;background:none!important;padding:0!important;width:100%!important;max-width:none!important;margin:0!important;--r:3deg!important;box-shadow:none!important}
+#intro #cv.contact-sticker::before,#intro #cv.contact-sticker::after{display:none!important}
+#intro .contact-stickers .contact-sticker{grid-column:auto!important;grid-row:auto!important}
+@media(min-width:1050px){
+ #intro .effect-flower{right:auto;left:95%;top:76%;width:4.4%}
+}
