@@ -182,3 +182,20 @@ html,body{background:#9f7b58!important}
  @view-transition{navigation:auto}
  ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s;animation-timing-function:ease-out}
 }
+@media(min-width:1050px) and (max-height:689px){
+ #intro .intro-layout{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+ #intro .name-print{height:auto}
+ #intro .name-art{height:clamp(190px,43dvh,300px)}
+ #intro .hero-role{font-size:22px}
+ #intro .personal-collage{gap:14px}
+ #intro .personal-collage .portrait-polaroid{max-width:150px}
+ #intro .personal-intro{font-size:12px;padding:11px}
+ #intro .personal-memories .film-window{aspect-ratio:1.5}
+ #work .studio-projects{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+ #work .process-strip{grid-template-columns:1.4fr repeat(4,minmax(0,1fr))}
+ #work .process-label{grid-column:auto}
+ #play .studio-experiments{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .studio-board-heading{flex-direction:row;align-items:flex-end}
+ .studio-board-heading h2{font-size:clamp(40px,7dvh,65px)}
+ .studio-board-heading p{max-width:270px}
+}
