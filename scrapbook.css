@@ -52,3 +52,38 @@ html.cinematic .board-scene,.board-scene{padding-inline:clamp(12px,2.2vw,34px)}
 @media(max-width:1099px){.work-scene .cork-surface{padding-right:clamp(42px,5vw,60px)}}
 @media(max-width:800px){html.cinematic .board-scene,.board-scene{padding-inline:10px}.cork-surface,.experiment-scene .cork-surface{padding-right:42px}}
 @media(max-width:500px){html.cinematic .board-scene,.board-scene{padding:9px 8px}.work-scene .cork-surface,.experiment-scene .cork-surface{padding-left:10px;padding-right:39px}.swaying-rope{filter:drop-shadow(3px 3px 2px #47251a66)}}
+
+/* Each square is a miniature art-directed print for the project itself.
+   The archive is cohesive through paper, ink and pins, not identical cards.
+   Real project evidence fills the print area; never invent a project mockup. */
+.project-note{container-type:inline-size;overflow:visible}
+.project-note.note-1{--paper:#aab8f6;--poster-ink:#231e2f;--poster-accent:#91e4a5}
+.project-note.note-2{--paper:#fff0a6;--poster-ink:#38301d;--poster-accent:#edaf28}
+.project-note.note-3{--paper:#f7c1cc;--poster-ink:#84263d;--poster-accent:#992e45}
+.project-note.note-4{--paper:#f8f34a;--poster-ink:#171713;--poster-accent:#ec472f}
+.project-note .project-link{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:clamp(3px,2cqw,6px);padding:clamp(9px,4.8cqw,13px);height:100%;aspect-ratio:1;min-height:0;overflow:hidden;color:var(--poster-ink)}
+.project-note .project-link:after{display:none}
+.project-note .note-top{grid-column:1;grid-row:1;align-items:center}
+.project-note .note-top .index{font:700 clamp(11px,6.3cqw,16px)/1 Space,Arial,sans-serif;letter-spacing:-.04em;border:1px solid currentColor;border-radius:40%;padding:2px 7px;transform:rotate(-9deg)}
+.project-note .launch{font-size:clamp(17px,9.3cqw,25px);line-height:1;align-self:center}
+.project-note h3{grid-column:1;grid-row:2;font-size:clamp(23px,13.6cqw,38px);line-height:.88;letter-spacing:.012em;margin:0;text-transform:uppercase}
+.project-note.note-1 h3{font-size:clamp(22px,12.9cqw,36px);font-family:Studio,Impact,sans-serif}
+.project-note.note-2 h3{font-size:clamp(29px,18cqw,48px);letter-spacing:.035em}
+.project-note.note-3 h3{font-size:clamp(19px,10.8cqw,29px);letter-spacing:.02em;line-height:.94;max-width:100%}
+.project-note.note-4 h3{font-size:clamp(29px,18cqw,47px);letter-spacing:.04em}
+.project-note p{grid-column:1;grid-row:4;font-size:clamp(11px,5.65cqw,14px);line-height:1.22;font-weight:500;color:#27231e;margin:0;align-self:start}
+.project-art{min-height:0;height:100%;width:100%;position:relative;margin:0;overflow:hidden;isolation:isolate}
+.project-art>img{display:block;width:100%;height:100%;object-fit:cover}
+.uni-art{background:#defbc0;border:1px solid #263d2e;transform:rotate(-1deg);box-shadow:2px 2px 0 #263d2e;padding:3px 14% 3px 3px}
+.uni-art>img{object-position:50% 35%;object-fit:cover;border:1px solid #4c5578}
+.uni-art .art-burst{position:absolute;right:-1px;top:4%;font:700 clamp(24px,18cqw,44px)/1 Arial,sans-serif;color:#254c32;transform:rotate(16deg);pointer-events:none}
+.george-art{display:grid;grid-template-columns:1.8fr 1fr;align-items:stretch;gap:3px;background:#fef9de;border-block:1px solid #92712d}
+.george-art>img:first-child{object-fit:contain;background:#fff;transform:rotate(-2deg) scale(.94)}
+.george-art>img:last-child{object-fit:contain;mix-blend-mode:multiply;transform:scale(1.05) rotate(4deg);object-position:50% 30%}
+.virgin-art{display:flex;align-items:flex-start;justify-content:center;gap:8%;background:#8b2942;padding-inline:14%;border-radius:2px;transform:rotate(1deg);box-shadow:1px 2px 0 #4c1b2c}
+.virgin-art>img{width:43%;height:165%;object-fit:cover;object-position:top;border:2px solid #fff7ee;border-radius:7px 7px 0 0;transform:rotate(-7deg);transform-origin:50% 0}
+.virgin-art>img+img{transform:rotate(7deg) translateY(6%);object-position:top}
+.crft-art{display:grid;grid-template-columns:1.4fr 1fr;background:#181715;gap:3px;padding:3px;border:1px solid #181715;box-shadow:2px 2px 0 #ed4f32;transform:rotate(-1.4deg)}
+.crft-art>img:first-child{object-fit:contain;background:#f7ee35}
+.crft-art>img:last-child{object-fit:cover;object-position:50% 32%}
+@media(max-width:500px){.project-note .project-link{padding:11px;gap:5px}.project-note .note-top .index{font-size:13px}}
