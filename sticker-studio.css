@@ -1,0 +1,211 @@
+/* Paper, print and original die-cut stickers: the cork and frame remain untouched.
+   Reference direction: bright Japanese sticker-sheet colour, analogue pinboard,
+   V2 condensed display type, and handwritten / brutally simple project prints. */
+@font-face{font-family:V2Anybody;src:url('assets/anybody-display.woff') format('woff');font-weight:100 900;font-stretch:50% 150%;font-display:swap}
+:root{--ink-sticker:#211c29;--sticker-yellow:#ffed2c;--sticker-pink:#ff87cf;--sticker-violet:#9d86ff;--sticker-blue:#61d8ff;--sticker-green:#a7f55c}
+#intro .intro-layout{grid-template-columns:1fr 1fr;gap:clamp(18px,3vw,42px)}
+#intro .name-print{--paper:#f7efdb!important;--r:-1.1deg!important;padding:clamp(12px,2vw,28px);height:100%;min-height:0;display:grid;place-items:stretch;isolation:isolate;overflow:visible;box-shadow:3px 5px 7px #30180255,5px 10px 15px #28160355}
+#intro .name-print::before{background:url('assets/print-grain.svg') repeat;opacity:.22}
+#intro .name-print>.pushpin{left:calc(50% - 22px);top:-23px}
+#intro .name-art{width:100%;height:100%;min-height:0;overflow:visible;display:flex;align-items:center}
+#intro .studio-name{font-family:V2Anybody,Anton,Impact,sans-serif;font-weight:570;font-variation-settings:"wdth" 60,"wght" 570;font-optical-sizing:none;font-size:var(--name-size,180px);letter-spacing:-.012em;line-height:.84;color:#151411;display:grid;grid-template-rows:1fr 1fr;justify-content:stretch;align-items:center;gap:.045em;width:100%;height:100%}
+#intro .name-row{height:100%;display:flex;align-items:center;justify-content:flex-start;min-height:0;width:100%;line-height:.84}
+#intro .letter-group{display:inline-flex;width:max-content;max-width:none;flex-shrink:0;transform-origin:left center;line-height:.84;gap:0}
+#intro .name-letter{display:inline-block;position:relative;cursor:pointer;transform:none!important;transition:none!important;outline-offset:3px;line-height:.84;touch-action:manipulation}
+#intro .letter-face{display:block;pointer-events:none;transform-origin:50% 86%;transform:translateY(0) scale(1);transition:transform 680ms linear(0,.04,.2,.62,1.13 36%,1.23 44%,1.1 53%,.95 64%,.97 75%,1.025 85%,1)}
+#intro .name-letter:hover .letter-face,#intro .name-letter.is-pressed .letter-face{transform:translateY(.11em) scale(1.035,.87);transition:transform 170ms cubic-bezier(.3,.07,.2,1)}
+#intro .name-letter:focus-visible{outline:2px dashed #6e47e5}
+#intro .personal-collage{align-content:start;gap:clamp(8px,1.3vw,18px);grid-template-columns:1fr 1fr;padding:5px 8px;position:relative;z-index:2}
+#intro .personal-collage .portrait-polaroid{--r:5.5deg!important;width:100%;max-width:230px!important;justify-self:center}
+#intro .personal-collage .portrait-polaroid .film-window{aspect-ratio:1.24}
+#intro .personal-intro{--paper:#faef7c!important;--r:-3deg;padding:clamp(10px,1vw,16px);font-size:clamp(11px,1.06vw,15px)}
+#intro .personal-intro .bio-main{font-size:clamp(14px,1.45vw,22px);letter-spacing:-.035em;line-height:1.12}
+#intro .current-work{font-size:clamp(14px,1.4vw,22px);color:#423e75}
+#intro #cv{--r:1deg!important;background:#9edfff!important}
+#intro .contact-links{justify-content:space-between;gap:6px 12px}
+#intro .proof-note{grid-column:1/-1;--r:-1.4deg;--paper:#ead8ff!important;display:grid;grid-template-columns:1fr;padding:10px 14px;gap:3px}
+.proof-note h2{margin:0;font:400 clamp(17px,1.8vw,25px)/1 Hand,Arial,sans-serif}
+.proof-note a{color:#251934;text-decoration:none;font:700 clamp(10px,.96vw,14px)/1.2 Space,Arial,sans-serif;display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed #64528c70;padding:4px 0}
+.proof-note a:last-child{border:0}.proof-note a b{font-weight:400;text-align:right}.proof-note a:hover b{text-decoration:underline}
+#intro .personal-memories{gap:12px}
+#intro .personal-memories .film-window{aspect-ratio:1.7}
+#intro .personal-memories .mini-polaroid:nth-child(1){--r:-5.5deg!important}
+#intro .personal-memories .mini-polaroid:nth-child(2){--r:4deg!important}
+#intro .personal-memories .mini-polaroid:nth-child(3){--r:-4deg!important}
+#intro .personal-memories .mini-polaroid .handwritten{font-size:clamp(12px,1.4vw,20px)}
+/* Darkened cork lettering is a stain on the physical board, not a heading card.
+   Blend mode leaves the exact underlying cork fibres and highlights visible. */
+.cork-title{pointer-events:none;position:absolute;left:50%;top:50%;width:max-content;max-width:94%;transform:translate(-50%,-50%);z-index:0;isolation:auto;mix-blend-mode:multiply;text-align:center}
+.cork-title h2{margin:0;font:700 clamp(65px,8.9cqw,145px)/.86 Studio,Impact,sans-serif;letter-spacing:.012em;color:#9c7350;opacity:.86;text-shadow:0 1px 1px #70422e30;text-transform:uppercase}
+#work .cork-title{width:33%;max-width:none}
+#work .cork-title h2{font-size:clamp(60px,8.1cqw,123px);letter-spacing:.015em}
+#play .cork-title h2{font-size:clamp(32px,4.4cqw,66px);line-height:.82;letter-spacing:.05em}
+/* These aren't uniform web cards. They are small art-directed pinned prints:
+   distinct paper, shape, typography, and project artefact. */
+#work .studio-projects{position:absolute;inset:0;display:block;padding:0;pointer-events:none;z-index:3}
+#work .studio-projects [data-pin]{position:absolute!important;inset:auto!important;width:min(23%,33dvh);aspect-ratio:1;max-width:330px;pointer-events:auto}
+#work #project-uni-with-autism{top:7%!important;left:10%!important;--r:-6deg;--pin-x:30%;--paper:#b9bdff;--poster-ink:#2a243a;--poster-accent:#9ef0af}
+#work #project-george{top:6%!important;right:13%!important;--r:3.7deg;--pin-x:75%;--paper:#f9e99f;--poster-ink:#4f311d}
+#work #project-virgin-money{bottom:7%!important;left:13%!important;--r:4.2deg;--pin-x:22%;--paper:#ffc1ce;--poster-ink:#8b2742}
+#work #project-crft{bottom:7%!important;right:10%!important;--r:-4.5deg;--pin-x:65%;--paper:#f9f33a;--poster-ink:#141411}
+#work .project-note:nth-child(n){transform:translate(var(--dx),var(--dy)) rotate(var(--r))}
+#work .project-note .project-link{padding:clamp(10px,4.5cqw,15px)}
+#work #project-uni-with-autism .project-link{border-bottom:5px solid #84d994}
+#work #project-uni-with-autism .project-art{border:2px solid #27253a;border-radius:4px 4px 0 0}
+#work #project-george .project-link{background:repeating-linear-gradient(0deg,transparent 0 17px,#96663c12 18px 19px)}
+#work #project-george .project-art{border:2px dashed #99612b;transform:rotate(-1deg)}
+#work #project-virgin-money .project-link{border-top:6px solid #992e45}
+#work #project-virgin-money .project-art{border-radius:10px 10px 0 0}
+#work #project-crft .project-link{border:3px solid #191712;margin:5px;width:calc(100% - 10px);height:calc(100% - 10px);aspect-ratio:auto;padding:8px}
+#work #project-crft .note-top .index{border-radius:0;transform:none}
+#work .project-note .project-art img{transition:transform .35s cubic-bezier(.22,1,.36,1)}
+#work .project-note:hover .project-art img{transform:scale(1.035)}
+#work .board-reset{position:absolute!important;bottom:6px!important;right:8px!important;z-index:8}
+#work .board-reset,#play .board-reset,#intro .board-reset{font-size:13px;text-decoration:underline;text-decoration-style:dashed;opacity:.8}
+#play .studio-experiments{position:absolute;inset:4% 5.8% 6%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:clamp(60px,12dvh,120px) clamp(12px,2vw,30px);padding:0;z-index:3;pointer-events:none}
+#play .studio-experiments .experiment-polaroid{pointer-events:auto;margin:0;min-height:0;--r:-3deg;min-width:0;align-self:stretch;padding:8px}
+#play .studio-experiments .experiment-polaroid:nth-child(2n){--r:3deg}
+#play .studio-experiments .experiment-polaroid:nth-child(3n){--r:-1deg}
+#play .studio-experiments .experiment-polaroid:nth-child(5n){--r:4deg}
+#play .studio-experiments .experiment-link{padding:0}
+#play .studio-experiments .experiment-link h3{font-size:clamp(15px,1.65cqw,25px);line-height:.98}
+#play .studio-experiments .experiment-link p{font-size:clamp(10px,.96cqw,13px)}
+#play .experiment-footer{position:absolute;bottom:0;left:5%;right:5%;z-index:8;min-height:27px;justify-content:space-between}
+#play .archive-link{font:700 13px/1.1 Space,Arial,sans-serif;text-decoration:none;background:#f9ed5c;box-shadow:2px 2px 0 #231a14;border:1px solid #241b14;transform:rotate(-2deg);padding:5px 9px}
+#play .archive-link:hover{background:#ff9edc}
+.sticker-layer{position:absolute;inset:0;pointer-events:none;z-index:4;display:block}
+.studio-sticker{position:absolute;left:var(--sx);top:var(--sy);width:var(--sw);height:auto;min-width:32px;max-width:112px;aspect-ratio:1;transform:rotate(var(--sr));transform-origin:center center;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;touch-action:manipulation;isolation:isolate;text-align:center;overflow:visible;-webkit-tap-highlight-color:transparent;transition:filter .18s}
+.studio-sticker svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(1.7px 0 0 #fff9ec) drop-shadow(-1.7px 0 0 #fff9ec) drop-shadow(0 2px 0 #fff9ec) drop-shadow(0 -2px 0 #fff9ec) drop-shadow(2px 4px 1px #3c1d1966)}
+.studio-sticker svg .react,.studio-sticker svg .aux,.studio-sticker svg .eye-left,.studio-sticker svg .eye-right{transform-box:fill-box;transform-origin:center center}
+.studio-sticker:focus-visible{outline:2px dashed #fff8df;outline-offset:5px}
+.studio-sticker:active{filter:saturate(1.25)}
+.studio-sticker[data-activated=true]{filter:saturate(1.2)}
+/* Individually die-cut, glossy screenprint tabs instead of a toolbar. */
+.studio-nav.y2k-nav{background:none;border:0;box-shadow:none;gap:12px;padding:0 3px 2px;align-items:center;bottom:max(5px,env(safe-area-inset-bottom))}
+.y2k-nav button{--stick:#ff91d2;--rot:-4deg;display:flex;align-items:center;justify-content:center;gap:7px;min-height:43px;padding:8px 13px;background:var(--stick);color:#231a29;border:2px solid #241a2d;border-radius:26% 21% 25% 20% / 31% 20% 34% 25%;box-shadow:0 0 0 3px #fff9ec,3px 5px 1px 2px #472a385e;transform:rotate(var(--rot));font:850 clamp(14px,1.3vw,22px)/1 V2Anybody,Arial,sans-serif;font-variation-settings:"wdth" 95,"wght" 850;letter-spacing:-.05em;white-space:nowrap;transition:transform .3s cubic-bezier(.2,1.8,.4,1),background .2s}
+.y2k-nav button:nth-child(2){--stick:#b1e95b;--rot:3.5deg;border-radius:18% 29% 20% 32% / 26% 21% 28% 24%}
+.y2k-nav button:nth-child(3){--stick:#a99bff;--rot:-3deg;border-radius:30% 17% 34% 15% / 26% 35% 19% 30%}
+.y2k-nav button .nav-burst{background:#ffef56;border:1px solid #231b2a;border-radius:50%;padding:4px 5px;margin:0;font:700 11px/1 Space,Arial,sans-serif;letter-spacing:0}
+.y2k-nav button[aria-current]{background:var(--stick);color:#201923;transform:translateY(-5px) rotate(0) scale(1.07);box-shadow:0 0 0 3px #fff9ec,3px 5px 0 2px #21192b}
+.y2k-nav button[aria-current] .nav-burst{color:#fff8df;background:#24192c}
+.y2k-nav button:hover{transform:translateY(-5px) rotate(0) scale(1.07)}
+.y2k-nav button:active{transform:translateY(2px) scale(.95)}
+@media(min-width:1050px) and (min-height:690px){
+ #intro .intro-layout{grid-template-rows:minmax(0,1fr)}
+ #intro .personal-collage{align-content:center;min-height:0}
+ #intro .personal-collage .portrait-polaroid{max-width:185px!important}
+ #intro .personal-memories .film-window{aspect-ratio:1.8}
+ #intro .personal-collage .personal-intro{padding:11px}
+ #intro .name-print{z-index:3}
+ #intro .proof-note{padding:8px 12px}
+}
+@media(min-width:1050px) and (max-height:810px){
+ #intro .personal-collage{gap:10px}
+ #intro .personal-collage .portrait-polaroid{max-width:155px!important}
+ #intro .personal-collage .portrait-polaroid .handwritten{font-size:19px}
+ #intro .personal-memories .film-window{aspect-ratio:2}
+ #intro .personal-memories .photo-credit{font-size:7px}
+ #intro .personal-intro{font-size:12px}
+ #intro .proof-note a{padding:3px 0}
+}
+@media(min-width:1050px) and (max-height:689px){
+ #intro .name-print{min-height:370px;height:70dvh}
+ #intro .name-art{height:100%}
+ #work .studio-projects [data-pin]{width:min(22%,32dvh)}
+ #work .cork-title h2{font-size:clamp(55px,7.8cqw,106px)}
+ #play .studio-experiments{gap:65px 14px;inset:5% 5% 8%}
+ #play .studio-experiments .experiment-polaroid{padding:5px}
+ #play .studio-experiments .experiment-link h3{font-size:15px}
+ #play .studio-experiments .experiment-link p{font-size:9px}
+ #play .cork-title h2{font-size:36px}
+ #play .studio-experiments .experiment-art{flex:1;aspect-ratio:auto}
+}
+@media(max-width:1049px){
+ #intro .intro-layout{grid-template-columns:1fr}
+ #intro .name-print{height:clamp(330px,62dvh,560px);padding:18px}
+ #intro .name-art{height:100%}
+ #intro .personal-collage{gap:18px 14px}
+ #intro .personal-collage .portrait-polaroid{max-width:240px!important}
+ .sticker-layer{position:relative;inset:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;order:3;pointer-events:auto;align-items:center;margin:4px 0 14px}
+ .studio-sticker{position:relative;inset:auto;width:clamp(30px,8vw,64px);min-width:0}
+ #intro .sticker-layer{order:3}
+ .cork-title,#work .cork-title{position:relative;left:auto;top:auto;width:auto;max-width:100%;transform:none;order:0;flex:none}
+ #work .cork-title h2{font-size:clamp(49px,10vw,88px);line-height:1}
+ #play .cork-title h2{font-size:clamp(40px,8vw,70px);line-height:.86}
+ #play .cork-title h2 br{display:none}
+ #work .studio-projects{position:relative;inset:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px;order:2;pointer-events:auto}
+ #work .studio-projects [data-pin]{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%;max-width:280px}
+ #work .board-reset,#intro .board-reset{position:relative!important;inset:auto!important;order:4}
+ #play .studio-experiments{position:relative;inset:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;gap:22px 18px;order:2;pointer-events:auto}
+ #play .studio-experiments .experiment-art{aspect-ratio:1.6;flex:none}
+ #play .studio-experiments .experiment-link h3{font-size:20px}
+ #play .studio-experiments .experiment-link p{font-size:11px}
+ #play .experiment-footer{position:relative;inset:auto;order:4}
+ #intro .board-reset{position:relative!important;bottom:auto!important;right:auto!important}
+ .y2k-nav button{min-height:37px;gap:4px;padding:6px 10px}
+ .y2k-nav button .nav-burst{font-size:10px;padding:3px 4px}
+}
+@media(max-width:520px){
+ #intro .name-print{height:clamp(300px,46dvh,390px);padding:13px;--r:-1deg!important}
+ #intro .personal-intro .bio-main{font-size:15px}
+ #intro .personal-collage .portrait-polaroid{max-width:100%!important}
+ #intro .personal-collage{padding:0 3px;gap:15px 10px}
+ #intro .personal-memories{gap:7px}
+ #intro .personal-memories .film-window{aspect-ratio:1.3}
+ #intro .proof-note a{font-size:11px}
+ #work .studio-projects{grid-template-columns:1fr;gap:26px}
+ #work .studio-projects [data-pin]{max-width:min(100%,245px)}
+ #play .studio-experiments{grid-template-columns:repeat(2,minmax(0,1fr));gap:19px 12px}
+ #play .studio-experiments .experiment-link h3{font-size:17px}
+ #play .studio-experiments .experiment-link p{font-size:11px}
+ #play .cork-title h2{font-size:clamp(39px,10vw,52px)}
+ #play .cork-title h2 br{display:block}
+ .sticker-layer{gap:10px;margin:5px 0 12px}
+ .studio-sticker{width:clamp(30px,11vw,44px)}
+ .studio-nav.y2k-nav{gap:9px}
+ .y2k-nav button{font-size:14px;padding:7px 9px}
+}
+@media(prefers-reduced-motion:reduce){
+ #intro .name-letter .letter-face,#intro .name-letter:hover .letter-face{transition:none;transform:none}
+ .y2k-nav button,.studio-sticker{transition:none}
+}
+/* The lettering uses a darkened crop of the actual existing board image so the
+   fibres, irregularities and colour still read like the underlying cork. */
+.cork-title{mix-blend-mode:normal}
+.cork-title h2{background:url('assets/cork-ink.webp') center/220px repeat;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;opacity:.96}
+.word-sticker-type{font-family:V2Anybody,Arial,sans-serif;font-weight:900;font-variation-settings:"wdth" 92,"wght" 900;letter-spacing:-.04em;paint-order:stroke fill;stroke:#fff9ec;stroke-width:2;stroke-linejoin:round}
+@media(min-width:1050px){
+ #intro .effect-vinyl{left:40.5%;top:24%;width:5.7%}
+ #intro .effect-coffee{left:94.3%;top:0;width:4.6%}
+ #intro .effect-eyes{left:46%;top:36%;width:4.8%}
+ #work .effect-cassette{left:31%;top:3%;width:6.5%}
+ #work .effect-camera{left:61.5%;top:9%;width:6%}
+ #work .effect-plane{left:35%;top:70%;width:6.5%}
+ #work .effect-cherry{left:47%;top:74%;width:6.5%}
+ #work .effect-make{left:37.5%;top:22%;width:8%}
+ #work .effect-whatif{left:57%;top:62%;width:7.5%}
+ #play .studio-experiments{inset:5.5% 6% 8%;gap:clamp(72px,15dvh,138px) clamp(12px,2vw,30px)}
+ #play .studio-experiments .experiment-art>img{object-fit:cover}
+ #play .studio-experiments .experiment-polaroid:nth-child(2n){align-self:center;height:94%}
+ #play .studio-experiments .experiment-polaroid:nth-child(3n){align-self:end;height:94%}
+ #play .effect-keyboard{left:39%;top:1%;width:4%}
+ #play .effect-eyes{left:43%;top:91.5%;width:4.4%}
+ #play .effect-heart{left:65%;top:90.5%;width:4.6%}
+}
+@media(max-width:1049px){
+ #intro .sticker-layer{position:static}
+ #intro .sticker-layer .effect-sun,#intro .sticker-layer .effect-moon,#intro .sticker-layer .effect-vinyl{position:absolute;z-index:8}
+ #intro .sticker-layer .effect-sun{left:0;top:.5%;width:clamp(34px,7vw,58px)}
+ #intro .sticker-layer .effect-moon{left:86%;top:1%;width:clamp(33px,7vw,53px)}
+ #intro .sticker-layer .effect-vinyl{left:80%;top:22%;width:clamp(32px,8vw,58px)}
+ #work .sticker-layer,#play .sticker-layer{order:1;gap:8px;margin:0 0 8px}
+}
+@media(max-width:520px){
+ #work .studio-sticker,#play .studio-sticker{width:clamp(30px,9.6vw,38px)}
+}
+@media(min-width:1050px){
+ #intro .effect-vinyl{left:.3%;top:45%;width:5.3%}
+ #work .effect-camera{left:56.7%;top:8%;width:6%}
+ #work .effect-cassette{left:33%;top:3%;width:6.5%}
+ #work .effect-plane{left:39.5%;top:65%;width:6.5%}
+}
