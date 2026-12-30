@@ -134,3 +134,10 @@ References (principles only):
 - https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/easing-function/cubic-bezier — transform-only spring-like response; fixed hover hit area.
 - https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/prefers-reduced-motion — static glyphs and native scrolling.
 - https://assets.interaction-design.org/literature/topics/complementary-colors — spring green and rose, unequal areas for balance.
+
+## 30 December — physical roll-down boards
+Josh changed direction: giant name only, no navbar or walking people, bouncier independent letter animation; pull a cord or scroll to lower two physical corkboards. Stop after getting that structure right. Retain all case-study URLs and the full 121-experiment archive. The first board uses Josh's portrait, design-first introduction, contact/CV, four principal outcome-led case notes, actual project prints, credited music/Bath photographs, and small stickers. The second board links to the five existing experiment collections and all 121 items, plus the eight other case-study links. No new claims or experimental work invented.
+- Real CC0 cork texture: https://ambientcg.com/view?id=Cork001 (asset credit under assets/studio/credits.txt). Wood frame, pins, paper, rope, knob, and small illustration are code-native CSS/SVG.
+- Patrick Hand locally hosted under SIL OFL for handwritten paper labels. Existing Studio Condensed font for hero and project titles.
+- Desktop native scroll drives two downward overlays, with a quiet reading interval between. Pointer-captured pull cord, click/keyboard alternative. Mobile and reduced-motion fall back to native document flow with working pull controls rather than scroll trapping. Moving items uses stable pointer capture, clamped positions, keyboard arrow nudges, reset; project clicks remain distinct from dragging.
+- Reference: https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events and https://developer.mozilla.org/en-US/docs/Web/API/Element/setPointerCapture — gesture parity and stable drag tracking. No copied reference artwork.
