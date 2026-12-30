@@ -270,6 +270,7 @@ body{font-family:Arial,sans-serif}
 
 <style id="portfolio-clarity-v5">
 /* Keep the physical board and navigation; give each a distinct space. */
+.boards{overflow:clip}
 .slot{inset:0 0 clamp(34px,5.3dvh,58px)}
 .studio-nav.y2k-nav{bottom:max(12px,calc(env(safe-area-inset-bottom) + 7px))}
 #intro .personal-collage .portrait-polaroid{--r:-7deg!important}
@@ -283,6 +284,8 @@ body{font-family:Arial,sans-serif}
 #intro .personal-proof a{display:flex;flex-direction:column;gap:6px;color:#223c2c;text-decoration:none;line-height:1.14;font:700 clamp(10px,1.03vw,15px)/1.2 Space,Arial,sans-serif}
 #intro .personal-proof strong{font:700 clamp(25px,2.55vw,40px)/.93 Studio,Impact,sans-serif;letter-spacing:0;text-transform:uppercase}
 #intro .personal-proof .proof-kicker{font-weight:700;letter-spacing:.075em;font-size:clamp(9px,.8vw,12px)}
+#intro .personal-proof a>span:last-child{display:flex;align-items:baseline;justify-content:space-between;gap:5px}
+#intro .personal-proof a>span:last-child b{flex:none}
 #intro .personal-proof a:hover strong{text-decoration:underline;text-underline-offset:3px}
 #work .project-note p strong{font-weight:700}
 #work #project-crft .project-art>img:first-child{width:58%;height:33%;top:3%;left:0;transform:rotate(-3deg)}
@@ -344,5 +347,12 @@ body{font-family:Arial,sans-serif}
 <button data-go="1"><span class="nav-burst">02</span><strong>MY WORK</strong></button>
 <button data-go="2"><span class="nav-burst">03</span><strong>PLAY</strong></button></nav>
 <script src="boards.js?v=6" defer></script><script src="sticker-play.js?v=2" defer></script>
+<script>
+document.querySelector('.intro-work-link')?.addEventListener('click',event=>{
+ if(event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+ event.preventDefault();
+ document.querySelector('.studio-nav [data-go="1"]')?.click();
+});
+</script>
 </body>
 </html>
