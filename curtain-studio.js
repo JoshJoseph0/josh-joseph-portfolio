@@ -3,11 +3,14 @@
  const root=document.documentElement,main=document.querySelector('.studio-scroll'),stage=document.querySelector('.studio-stage');
  const scenes={intro:document.querySelector('#intro'),work:document.querySelector('#work'),play:document.querySelector('#play')};
  if(!main||!stage||!scenes.work)return;
- const mq=matchMedia('(min-width:1050px) and (min-height:700px) and (prefers-reduced-motion:no-preference)');
+ const mq=matchMedia('(prefers-reduced-motion:no-preference)');
  const reduce=matchMedia('(prefers-reduced-motion:reduce)');
  const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
  let cinematic=false,queued=false,activePull=null,geometry={distance:1,hold:1,start2:1,end:2};
- let lastMode=null;
+ let lastMode=null,scrollAnim=0,userInteracted=false;
+ for(const event of ["pointerdown","wheel","keydown","touchstart"])addEventListener(event,()=>{userInteracted=true;},{passive:true,capture:true});
+ const stopScroll=()=>{if(scrollAnim){cancelAnimationFrame(scrollAnim);scrollAnim=0;}};
+ addEventListener("wheel",stopScroll,{passive:true});addEventListener("touchstart",stopScroll,{passive:true});
  function dimensions(){
   cinematic=mq.matches;
   // The scene stays fixed during the two drops. Between drops the first
@@ -28,7 +31,7 @@
   stage.style.setProperty('--work-y',((p-1)*105).toFixed(4)+'%');
   stage.style.setProperty('--play-y',((q-1)*105).toFixed(4)+'%');
   const chapter=q>=.985?'play':p>=.985?'work':'intro';
-  stage.dataset.scene=chapter;
+  stage.dataset.scene=chapter;stage.dataset.boardVisible=String(p>.015);
   if(!activePull&&((chapter==='work'&&q<.015&&scenes.intro.contains(document.activeElement))||(chapter==='play'&&(scenes.intro.contains(document.activeElement)||scenes.work.contains(document.activeElement)))||(chapter==='intro'&&p<.015&&(scenes.work.contains(document.activeElement)||scenes.play.contains(document.activeElement))))){
    const heading=scenes[chapter].querySelector('h1,h2');heading?.setAttribute('tabindex','-1');heading?.focus({preventScroll:true});
   }
@@ -50,7 +53,19 @@
  }
  function reveal(id,{immediate=false,el=null,focus=false}={}){
   const y=target(id,el);
-  window.scrollTo({top:y,behavior:immediate||reduce.matches?'instant':'smooth'});
+  stopScroll();
+  if(immediate||reduce.matches||!cinematic)window.scrollTo({top:y,behavior:immediate||reduce.matches?'instant':'smooth'});
+  else{
+   const from=scrollY,delta=y-from,start=performance.now(),duration=620;
+   function slide(now){const t=clamp((now-start)/duration),ease=t*t*(3-2*t);window.scrollTo({top:from+delta*ease,behavior:'instant'});render();if(t<1)scrollAnim=requestAnimationFrame(slide);else scrollAnim=0;}
+   scrollAnim=requestAnimationFrame(slide);
+  }
+  if(cinematic&&id!=='intro'){
+   const frame=scenes[id].querySelector('.cork-frame');
+   if(el&&el!==scenes[id]&&frame.contains(el)){
+    requestAnimationFrame(()=>{render();const r=el.getBoundingClientRect(),f=frame.getBoundingClientRect();if(r.top<f.top||r.bottom>f.bottom)frame.scrollTop+=r.top-f.top-35;});
+   }else if(frame)frame.scrollTop=0;
+  }
   if(focus){
    const heading=scenes[id].querySelector('h1,h2');
    let attempts=0;
@@ -63,7 +78,7 @@
   let id;try{id=decodeURIComponent(location.hash.slice(1));}catch{return}
   const el=document.getElementById(id);
   if(!el)return;
-  reveal(stageFor(el),{immediate:true,el:cinematic?null:el});
+  reveal(stageFor(el),{immediate:true,el});
  }
  addEventListener('scroll',tick,{passive:true});addEventListener('resize',dimensions,{passive:true});mq.addEventListener('change',dimensions);
  // Buttons can be clicked, dragged, or activated with Enter/Space.
@@ -71,7 +86,7 @@
   let ignoreClick=false;
   button.addEventListener('pointerdown',e=>{
    if(e.button!==0||activePull)return;
-   activePull={button,id:e.pointerId,y:e.clientY,start:scrollY,moved:false,chapter:button.dataset.pull};
+   stopScroll();activePull={button,id:e.pointerId,y:e.clientY,start:scrollY,moved:false,chapter:button.dataset.pull};
    button.setPointerCapture(e.pointerId);button.classList.add('is-tugging');
   });
   button.addEventListener('pointermove',e=>{
@@ -98,12 +113,12 @@
  document.addEventListener('click',e=>{
   const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   const el=document.getElementById(a.hash.slice(1));if(!el)return;
-  e.preventDefault();history.pushState(null,'',a.hash);reveal(stageFor(el),{el:cinematic?null:el,focus:e.detail===0});
+  e.preventDefault();history.pushState(null,'',a.hash);reveal(stageFor(el),{el,focus:e.detail===0});
  });
  addEventListener('hashchange',hashTarget);
  const settleTransition=e=>{const t=e.viewTransition;if(t){t.ready?.catch(()=>{});t.finished?.catch(()=>{});t.updateCallbackDone?.catch(()=>{});}};
  addEventListener('pagereveal',settleTransition);addEventListener('pageswap',settleTransition);
- addEventListener('pageshow',()=>{dimensions();if(location.hash)requestAnimationFrame(hashTarget);});
+ addEventListener('pageshow',e=>{dimensions();if(location.hash)requestAnimationFrame(hashTarget);else if(!e.persisted&&!userInteracted){window.scrollTo({top:0,behavior:'instant'});render();}});
  // Touch users can tap a letter for the same squash-and-spring response.
  // No touch-action override on the title: vertical swipes stay native.
  for(const letter of document.querySelectorAll('.letter')){
@@ -131,7 +146,7 @@
   return {x:clamp(x,r.left+6-(b.left-o.x),r.right-6-(b.right-o.x)),y:clamp(y,r.top+6-(b.top-o.y),r.bottom-6-(b.bottom-o.y))};
  }
  function lift(item){item.style.zIndex=String(++stack);}
- function resetItem(item){position(item,0,0);item.style.removeProperty('z-index');item.classList.remove('is-dragging');}
+ function resetItem(item){position(item,0,0);item.style.removeProperty('z-index');item.classList.remove('is-dragging','is-repinning');}
  const items=[...document.querySelectorAll('[data-pin]')];
  for(const item of items){
   item.addEventListener('dragstart',e=>e.preventDefault());
@@ -155,17 +170,17 @@
   const d=drag;if(!d||d.id!==e.pointerId)return;
   let dx=e.clientX-d.x,dy=e.clientY-d.y;
   if(!d.active&&Math.hypot(dx,dy)<6)return;
-  if(!d.active){d.active=true;lift(d.item);d.item.classList.add('is-dragging');d.item.setPointerCapture(e.pointerId);}
+  if(!d.active){d.active=true;lift(d.item);d.item.classList.remove('is-repinning');d.item.classList.add('is-dragging');d.item.setPointerCapture(e.pointerId);}
   const b=bounds(d.item,d.ox+dx,d.oy+dy);position(d.item,b.x,b.y);
   if(e.cancelable)e.preventDefault();
  },{passive:false});
  function endMove(e){
   const d=drag;if(!d||d.id!==e.pointerId)return;
-  drag=null;if(d.active){d.item.classList.remove('is-dragging');suppressClickUntil=performance.now()+300;}
+  drag=null;if(d.active){d.item.classList.remove('is-dragging');d.item.classList.add('is-repinning');setTimeout(()=>d.item.classList.remove('is-repinning'),420);suppressClickUntil=performance.now()+300;}
   if(d.item.hasPointerCapture(e.pointerId))d.item.releasePointerCapture(e.pointerId);
  }
  addEventListener('pointerup',endMove);addEventListener('pointercancel',endMove);
  document.addEventListener('click',e=>{if(performance.now()<suppressClickUntil&&e.target.closest('[data-pin]')){e.preventDefault();e.stopImmediatePropagation();}},true);
  for(const button of document.querySelectorAll('[data-reset]'))button.addEventListener('click',()=>button.closest('[data-board]').querySelectorAll('[data-pin]').forEach(resetItem));
- dimensions();document.fonts.ready.then(()=>{dimensions();if(location.hash)hashTarget();});
+ dimensions();if(!location.hash)window.scrollTo({top:0,behavior:'instant'});document.fonts.ready.then(()=>{dimensions();if(location.hash)hashTarget();else if(!userInteracted){window.scrollTo({top:0,behavior:'instant'});render();}});
 })();

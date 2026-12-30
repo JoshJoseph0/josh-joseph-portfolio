@@ -1,0 +1,209 @@
+/* Layout: the name is optically centered; the wall never moves.
+   Two independently translated cork panels ride stationary aluminum guides. */
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+.name-scene{padding:clamp(12px,2.2vw,32px)}
+.massive-name{align-items:center;justify-content:center;font-size:min(40.5vw,55.7vh);padding:0;gap:.095em;position:relative;z-index:2;transform:translateY(.025em)}
+.name-row,.name-last{align-self:center;margin:0}
+.letter-sketch{position:absolute;top:15%;width:clamp(50px,17vw,255px);aspect-ratio:1;z-index:1;pointer-events:none;opacity:0;transition:opacity 200ms ease;display:grid;place-items:center}
+.letter-sketch.is-visible{opacity:1}
+.sketch-left{left:clamp(22px,4vw,66px)}
+.sketch-right{right:clamp(22px,4vw,66px)}
+.letter-sketch svg{display:block;width:100%;height:100%;overflow:visible}
+.guide-rail{position:absolute;top:0;bottom:0;width:8px;z-index:1;visibility:hidden;pointer-events:none;background:linear-gradient(90deg,#766e56,#dfd2ac 22%,#91876d 43%,#4d493c 65%,#b7ac8a 85%);box-shadow:1px 0 2px #19382450;border-radius:0 0 2px 2px}
+.rail-left{left:clamp(12px,2.2vw,34px)}.rail-right{right:clamp(76px,7.2vw,110px)}
+.cinematic .studio-stage[data-board-visible=true] .guide-rail{visibility:visible}
+.cork-frame{padding:5px;border:1px solid #484438;background:linear-gradient(90deg,#8a8170,#d0c5aa 32%,#6f6757 84%,#524c3e);box-shadow:0 1px 2px #3024128c,4px 6px 13px #213e2d68,0 11px 18px #17372533;border-radius:2px}
+.cork-frame:before{display:none}
+.cork-surface{box-shadow:inset 1px 2px 5px #5436236e,inset 0 -1px 1px #c89c6a;gap:13px;padding:clamp(14px,2.15vw,30px) clamp(14px,2.2vw,34px) 36px;background-size:355px 355px}
+.cork-surface:before{background:linear-gradient(130deg,#fff4cf1a,transparent 55%,#4d290620)}
+.board-label h2{transform:rotate(-3.1deg);box-shadow:1px 3px 4px #321b1840}.board-label p{transform:rotate(2.4deg)}
+.board-reset{z-index:20}
+.paper-item{--pin-x:50%;--pin-y:-22px}
+.pushpin{left:calc(var(--pin-x) - 22px);top:var(--pin-y);filter:none;display:grid;perspective:170px;overflow:visible}
+.pushpin>.pin-model{position:relative;width:21px;height:27px;background:none!important;box-shadow:none!important;border-radius:0;display:block;transform:rotateZ(-18deg) rotateX(22deg) translateZ(0);transform-style:preserve-3d;transition:transform 230ms cubic-bezier(.17,.84,.24,1.1);filter:drop-shadow(3px 4px 2px #2717078c);--pin-light:#f5a08b;--pin-mid:#da573b;--pin-dark:#731514}
+.pushpin>.pin-model:after{display:none}
+.pushpin.blue>.pin-model{--pin-light:#c4deff;--pin-mid:#5b90c8;--pin-dark:#213f6c}
+.pushpin.green>.pin-model{--pin-light:#e8ffbe;--pin-mid:#86ab51;--pin-dark:#385727}
+.pin-model i{position:absolute;display:block;pointer-events:none}
+.pin-cap{left:2px;top:0;width:17px;height:13px;border-radius:48%;background:radial-gradient(ellipse at 29% 24%,#fff9 0 9%,var(--pin-light) 15%,var(--pin-mid) 42%,var(--pin-dark) 96%);box-shadow:inset -1px -2px 1px #0004;z-index:3;transform:translateZ(8px)}
+.pin-stem{left:5px;top:9px;width:11px;height:10px;border-radius:3px 3px 45% 45%;background:linear-gradient(90deg,var(--pin-dark),var(--pin-mid) 40%,var(--pin-light) 57%,var(--pin-dark));z-index:2;transform:translateZ(3px)}
+.pin-shaft{left:9px;top:13px;width:3px;height:16px;background:linear-gradient(90deg,#554a3b,#fff,#8c7b67);clip-path:polygon(0 0,100% 0,100% 84%,50% 100%,0 84%);transform:rotateX(-21deg);transform-origin:top;z-index:1;opacity:.85}
+.paper-item.is-dragging{box-shadow:7px 11px 18px #220d0666;cursor:grabbing}
+.paper-item.is-dragging .pushpin>.pin-model{transform:translate3d(39px,-28px,42px) rotateX(53deg) rotateY(-29deg) rotateZ(33deg);filter:drop-shadow(7px 12px 5px #24170b60)}
+.paper-item.is-dragging .pin-shaft{opacity:1}
+.paper-item.is-repinning .pin-model{animation:repin-flight 380ms cubic-bezier(.2,.78,.3,1) both}
+@keyframes repin-flight{
+ 0%{transform:translate3d(39px,-28px,42px) rotateX(53deg) rotateY(-29deg) rotateZ(33deg)}
+ 52%{transform:translate3d(0,-27px,22px) rotateX(8deg) rotateY(0) rotateZ(-15deg)}
+ 79%{transform:translate3d(0,3px,0) rotateX(22deg) rotateZ(-18deg)}
+ 90%{transform:translate3d(0,-3px,4px) rotateX(22deg) rotateZ(-18deg)}
+ 100%{transform:rotateZ(-18deg) rotateX(22deg)}
+}
+@keyframes rope-sway{0%,100%{transform:rotate(-1.25deg)}45%{transform:rotate(1.55deg)}75%{transform:rotate(.5deg)}}
+@media(prefers-reduced-motion:no-preference){
+ .pulley{transform-origin:50% 0;animation:rope-sway 4.7s ease-in-out infinite}
+ .pulley:is(:hover,:focus-visible,.is-tugging){animation-play-state:paused}
+}
+ /* Relax the grid into an actual collected wall: differing offsets, paper
+    widths and pin positions. Keep all outcomes visible at default positions. */
+.featured-grid{gap:clamp(19px,2.2vw,32px)}
+.project-note.note-1{--r:-3.2deg;--pin-x:26%;margin:3px 4px 0 8px}
+.project-note.note-2{--r:3.4deg;--pin-x:73%;margin:12px 12px -3px -1px}
+.project-note.note-3{--r:1.6deg;--pin-x:32%;margin:0 3px 3px 3px}
+.project-note.note-4{--r:-3.1deg;--pin-x:76%;margin:2px 16px 0 5px}
+.portrait-polaroid{--r:-6.1deg;--pin-x:40%;justify-self:start;margin:4px 0 4px 12px}
+.bio-note{--r:3.8deg;--pin-x:74%;margin:-2px 7px 0 -5px}
+.contact-note{--r:-3.5deg;--pin-x:26%}
+.music-polaroid{--r:-8deg;--pin-x:25%;margin:4px -2px 0 12px}
+.bath-polaroid{--r:6.8deg;--pin-x:69%;margin:10px 0 -6px -4px}
+.editing-sticker{--r:-5deg;--pin-x:68%;margin:0 12px 5px 0}
+.work-print{transform:rotate(4deg);box-shadow:2px 4px 4px #2c1c1340}
+.note-2 .work-print{transform:rotate(-5deg)}
+.note-3 .work-print{transform:rotate(-2deg)}
+.memory-strip .mini-polaroid:after{position:absolute;content:"";width:39px;height:13px;background:linear-gradient(90deg,#dfce8ba3,#fff0b5bb,#e6d18b9c);top:4px;right:1px;transform:rotate(15deg);pointer-events:none;z-index:3}
+.project-note h3{font-size:clamp(26px,2.8vw,41px)}
+.experiment-layout{grid-template-columns:minmax(0,4fr) minmax(185px,1fr);gap:clamp(17px,1.7vw,28px);align-items:start}
+.experiment-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.6vw,25px);align-items:start;padding:10px 6px 12px}
+.experiment-polaroid{--r:-3deg;--pin-x:35%;padding:7px 7px 10px}
+.experiment-polaroid:nth-child(2n){--r:3.1deg;--pin-x:66%;margin-top:11px}
+.experiment-polaroid:nth-child(3n){--r:-1.7deg;--pin-x:42%;margin-top:-5px}
+.experiment-polaroid:nth-child(5n){--r:4.5deg;--pin-x:72%;margin-top:6px}
+.experiment-polaroid:nth-child(7n){--r:-4deg;--pin-x:25%;margin-top:8px}
+.experiment-art{aspect-ratio:1.42;border:1px solid #3a382850;background:#fff}
+.experiment-art>img{width:100%;height:100%;object-fit:contain}
+.experiment-link h3{font-size:clamp(17px,1.55vw,23px);line-height:1.02;margin-top:7px}
+.experiment-link p{font-size:clamp(10px,.86vw,12px);line-height:1.24;margin-top:5px}
+.experiment-aside{gap:clamp(15px,2vw,25px)}
+.archive-ticket{min-height:0;--r:3.2deg;display:block;padding:10px 8px}
+.archive-ticket>a{padding:2px 4px 8px;display:grid}
+.archive-ticket .handwritten{font-size:clamp(19px,2vw,27px)}
+.archive-ticket strong{font-size:clamp(24px,2.4vw,36px)}
+.collection-shortcuts{display:flex;flex-direction:column;gap:4px;padding:2px 3px;font-size:11px;font-weight:700;align-items:center}
+.archive-note{--r:-2.4deg;padding:12px 11px;--pin-x:67%}
+.archive-note h3{font-size:25px;margin-bottom:5px}
+.archive-links{gap:1px}.archive-links a{font-size:clamp(10px,.9vw,13px);padding:3px 0;min-height:0}
+.return-note{--r:3deg;padding:10px 10px 7px;--pin-x:25%}
+.return-note p{font-size:19px;margin-bottom:3px}.return-note a{font-size:12px;padding:2px 0}
+.anchor-marker{position:absolute;top:0;left:0}
+ /* No scene translation: fixed wall and stationary panels; ONLY the new cork
+    panel travels over the previous panel. The board can scroll internally
+    when viewport size makes full-size contents taller than the panel. */
+html.cinematic .studio-scroll{height:calc(100svh + var(--scroll-travel,205svh))}
+html.cinematic .studio-stage{position:fixed;inset:0;height:100svh;width:100%;overflow:clip;isolation:isolate;background:var(--mint)}
+html.cinematic .studio-scene{position:absolute;inset:0;height:100%;min-height:0}
+html.cinematic .name-scene{z-index:0}
+html.cinematic .board-scene{background:transparent;pointer-events:none;padding-block:clamp(10px,2vh,24px)}
+html.cinematic .work-scene,html.cinematic .experiment-scene{transform:none;will-change:auto}
+html.cinematic .work-scene{z-index:2}
+html.cinematic .experiment-scene{z-index:3}
+html.cinematic .board-scene .cork-frame{overflow:auto;overscroll-behavior-y:auto;scrollbar-width:none;min-height:0;max-height:100%;will-change:transform;pointer-events:none}
+html.cinematic .board-scene .cork-frame::-webkit-scrollbar{display:none}
+html.cinematic .work-scene .cork-frame{transform:translate3d(0,var(--work-y,-105%),0)}
+html.cinematic .experiment-scene .cork-frame{transform:translate3d(0,var(--play-y,-105%),0)}
+html.cinematic .studio-stage[data-scene=work] .work-scene .cork-frame,html.cinematic .studio-stage[data-scene=play] .experiment-scene .cork-frame{pointer-events:auto}
+html.cinematic .cork-surface{height:auto;min-height:100%;box-sizing:border-box}
+html.cinematic .board-reset{position:static;align-self:end;margin-top:10px;margin-right:0}
+html.cinematic .board-scene .pulley{opacity:0;pointer-events:none;transition:opacity 140ms}
+html.cinematic .studio-stage[data-scene=work] .second-pull{opacity:1;pointer-events:auto}
+html.cinematic .name-scene .pulley{pointer-events:auto}
+html.cinematic .studio-stage[data-scene=work] .name-scene .pulley,html.cinematic .studio-stage[data-scene=play] .name-scene .pulley{opacity:0;pointer-events:none}
+html.cinematic .studio-stage[data-scene=work] .massive-name,html.cinematic .studio-stage[data-scene=play] .massive-name{visibility:hidden}
+@media(max-width:1100px){
+ .experiment-layout{grid-template-columns:minmax(0,3fr) minmax(165px,1fr)}
+ .experiment-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+ .experiment-link h3{font-size:18px}
+}
+@media(max-width:800px){
+ .massive-name{font-size:40vw;gap:.1em}
+ .letter-sketch{width:clamp(63px,18vw,135px);top:auto;bottom:11%}
+ .sketch-left{left:9%}.sketch-right{right:9%}
+ .work-layout,.experiment-layout{grid-template-columns:1fr;gap:22px}
+ .experiment-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 13px}
+ .experiment-aside{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ .archive-note{grid-row:span 2}
+ .board-scene{padding:12px 60px 12px 12px}
+ .cork-surface{padding:17px 14px 28px}
+ .portrait-polaroid{--r:-4deg;margin-left:3px}
+}
+@media(max-width:500px){
+ html.cinematic .board-scene,.board-scene{padding:9px 10px 76px}
+ html.cinematic .board-scene .pulley,.board-scene .pulley{bottom:0;top:auto;right:12px}
+ .rail-left,.rail-right{display:none}
+ .massive-name{font-size:40vw;transform:translateY(.025em)}
+ .letter-sketch{width:23vw;bottom:13%;top:auto}
+ .experiment-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:19px 12px}
+ .experiment-grid .experiment-polaroid{margin:0;--r:-2deg}
+ .experiment-grid .experiment-polaroid:nth-child(2n){--r:2deg;margin-top:6px}
+ .experiment-aside{grid-template-columns:1fr}
+ .project-note.note-1,.project-note.note-2,.project-note.note-3,.project-note.note-4{margin:0;--r:-1.7deg}
+ .project-note.note-2,.project-note.note-4{--r:1.8deg}
+ .memory-strip .mini-polaroid{margin:0}
+ .board-label h2{font-size:30px}
+}
+@media(max-height:690px) and (min-width:1050px){
+ .cork-surface{padding:12px 20px 18px;gap:6px}
+ .board-label h2{font-size:31px}
+ .portrait-polaroid>img{max-height:125px}
+ .identity-column,.work-main{gap:13px}
+ .featured-grid{gap:17px}
+ .project-link{min-height:137px;padding:10px}
+ .project-note h3{font-size:clamp(23px,2.5vw,35px)}
+ .project-note p{font-size:12px}.work-print img{height:57px}
+ .memory-strip .mini-polaroid img{height:53px}
+ .experiment-grid{gap:12px;padding-top:7px}
+ .experiment-polaroid{padding:5px}
+ .experiment-art{aspect-ratio:1.55}
+ .experiment-link h3{font-size:17px}
+ .experiment-link p{font-size:10px}
+ .archive-note{padding:8px}.archive-note h3{font-size:21px}
+ .archive-links a{font-size:11px;line-height:1.13;padding:2px 0}
+ .experiment-aside{gap:11px}
+ .return-note{padding:7px}.return-note p{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){.letter-sketch{display:none}.pulley{animation:none!important}.pin-model{animation:none!important;transition:none!important}}
+/* Optical centering compensates for Teko-derived glyph ascenders.
+   The visible cord sways inside a completely stable hit target. */
+.massive-name{transform:translateY(.079em)}
+.sketch-right{top:22%}
+.pulley{animation:none!important}
+.rope-assembly{display:flex;flex-direction:column;align-items:center;pointer-events:none;transform-origin:50% 0;width:100%}
+@media(prefers-reduced-motion:no-preference){
+ .rope-assembly{animation:rope-sway 4.7s ease-in-out infinite}
+ .pulley:is(:hover,:focus-visible,.is-tugging) .rope-assembly{animation-play-state:paused}
+}
+@media(max-width:800px){.sketch-right{top:auto;bottom:11%}}
+@media(max-width:500px){.massive-name{transform:translateY(.20em)}.sketch-right{bottom:13%}}
+.pin-model .pin-shaft{opacity:0;transition:opacity 180ms ease}
+.paper-item.is-dragging .pin-model .pin-shaft{opacity:1}
+.paper-item.is-repinning .pin-model .pin-shaft{animation:shaft-in 380ms ease both}
+@keyframes shaft-in{0%,50%{opacity:1}82%,100%{opacity:0}}
+.archive-ticket .collection-shortcuts a{display:block;padding:3px 2px;gap:0;font-size:11px;text-decoration:underline}
+@media(min-width:1050px){
+ .experiment-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .experiment-polaroid.exp-4{margin-top:24px}
+ .experiment-polaroid.exp-7{margin-top:21px}
+ .experiment-polaroid.exp-9{margin-top:13px}
+}
+@media(min-width:1200px) and (min-height:800px){.experiment-art{aspect-ratio:1.24}.experiment-grid{gap:26px 20px}}
+@media(max-height:690px) and (min-width:1050px){
+ .cork-surface{padding-bottom:10px}
+ .board-reset{margin-top:3px!important}
+ .experiment-polaroid.exp-4,.experiment-polaroid.exp-7,.experiment-polaroid.exp-9{margin-top:5px}
+ .experiment-grid{gap:12px 10px}
+ .archive-ticket{padding:6px}.archive-ticket>a{padding:2px 3px 4px}
+ .archive-ticket .handwritten{font-size:20px}.archive-ticket strong{font-size:27px}
+ .archive-links a{font-size:10px}
+ .return-note a{font-size:11px}
+}
+@media(max-width:500px){.massive-name{transform:translateY(.29em)}html.cinematic .board-scene .pulley{bottom:4px}}
+/* On phones the next pull is still reachable from the top, like a real
+   curtain cord. There is space to tug down, while board contents scroll. */
+@media(max-width:500px){
+ html.cinematic .board-scene{padding:9px 10px 10px}
+ html.cinematic .board-scene .pulley{top:0;bottom:auto;right:14px;height:137px;width:52px}
+ html.cinematic .second-pull .rope{height:48px;max-height:none;width:5px}
+ html.cinematic .second-pull .rope-knot{width:11px;height:10px}
+ html.cinematic .second-pull .pull-handle{width:23px;height:39px}
+ html.cinematic .second-pull .pull-tag{max-width:58px;margin-top:4px;padding:3px;font-size:12px}
+ html.cinematic .work-scene .board-label{padding-right:54px}
+}

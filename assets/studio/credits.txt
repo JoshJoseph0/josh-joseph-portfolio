@@ -1,3 +1,4 @@
 Cork001 color texture, ambientCG (https://ambientcg.com/view?id=Cork001), CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Resized and encoded WebP for this website.
 Live music photograph and Bath photograph: see ../pinboard/credits.txt and ../Bath-photo-credit.txt.
 All project preview images originate from Josh's existing portfolio assets.
+Previews in assets/studio/previews: screenshots of the existing portfolio's live local experiment archive, made with the controls at their default settings. Halftone preview uses abstract sample, not webcam access.
