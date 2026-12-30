@@ -1,9 +1,0 @@
-Cork001 color texture, ambientCG (https://ambientcg.com/view?id=Cork001), CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Resized and encoded WebP for this website.
-Live music photograph and Bath photograph: see ../pinboard/credits.txt and ../Bath-photo-credit.txt.
-All project preview images originate from Josh's existing portfolio assets.
-Previews in assets/studio/previews: screenshots of the existing portfolio's live local experiment archive, made with the controls at their default settings. Halftone preview uses abstract sample, not webcam access.
-Personal inspiration photos (source images resized and WebP encoded; old-camera look is a CSS presentation treatment, not an assertion of original date):
-Queen live in Frankfurt, 1984 — Thomas Steffan, https://commons.wikimedia.org/wiki/File:Queen_1984_012.jpg — CC BY-SA 2.5, https://creativecommons.org/licenses/by-sa/2.5/ ; derivative photo asset under the same license.
-Newton Park estate — Bath Spa University, https://commons.wikimedia.org/wiki/File:Bath-spa-university-feature-image-1.jpg — CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/ ; derivative photo asset under the same license.
-Big Ben — Ryan Schwark, https://commons.wikimedia.org/wiki/File:Big_Ben_from_the_Westminster_Bridge.jpg — CC0, https://creativecommons.org/publicdomain/zero/1.0/ .
-Photographs are illustrative public images, not claimed to be Josh's own photographs or events attended.

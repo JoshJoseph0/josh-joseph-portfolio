@@ -1,9 +1,0 @@
-/* The masthead contrasts with the full-width colour field below it. */
-.site-nav,.case-header,body.lab-page>.header{
-  --nav-field:#ff5c1b;
-  background:var(--nav-field);
-  color:#181916;
-  transition:background-color 240ms ease-out;
-}
-.site-nav[data-tone="cream"],.case-header[data-tone="cream"],body.lab-page>.header[data-tone="cream"]{--nav-field:#f3ece2}
-@media(prefers-reduced-motion:reduce){.site-nav,.case-header,body.lab-page>.header{transition:none}}
