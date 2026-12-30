@@ -1,0 +1,229 @@
+/* Studio pinboard: rose is the quiet complementary field to vivid mint.
+   Teko-derived condensed display is optically narrow, with fixed glyph hit areas.
+   Portfolio artwork and themed experiments retain their own colours. */
+@font-face{font-family:StudioCondensed;src:url('assets/studio-condensed.woff') format('woff');font-weight:700;font-display:swap}
+:root{--rose:#f6bdd7;--rose-soft:#fbe4ee;--rose-ink:#63213f;--paper:#fff;--display-family:StudioCondensed,Anton,Impact,sans-serif;--display-weight:700}
+body.portfolio-v2{--palette-soft:#f7eff3;--palette-paper:#fff}
+.portfolio-v2 .hero-name,.portfolio-v2 .dock-name,.portfolio-v2 .name-ghost,
+body[data-project] .case-header .brand,body.lab-page:not(.portfolio-v2) .header .wordmark{font-family:var(--display-family);font-variation-settings:normal;font-weight:700}
+.portfolio-v2 .dock-name,.portfolio-v2 .name-ghost{letter-spacing:.005em}
+.portfolio-v2 .dock-name{font-size:clamp(25px,3vw,44px)}
+.portfolio-v2 .intro-v2{padding:clamp(18px,3.6vh,48px) var(--pad) 48px;align-content:center}
+.portfolio-v2 .hero-grid.studio-hero{border:0;gap:clamp(16px,3vw,48px);grid-template-columns:minmax(0,1.5fr) minmax(0,.85fr);min-height:0;align-items:center}
+.portfolio-v2 .studio-hero .hero-main{padding:0;container-type:inline-size;gap:0;isolation:isolate}
+.portfolio-v2 .studio-hero .hero-name{
+  font:700 min(44cqw,49vh)/.77 var(--display-family);
+  letter-spacing:.005em;gap:.055em;flex:none;position:relative;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  width:100%;padding:.04em 0 .12em;overflow:visible;
+}
+.portfolio-v2 .studio-hero .hero-name>span{font:inherit;line-height:.77;letter-spacing:inherit;transition:none!important;display:flex;align-self:start}
+.portfolio-v2 .studio-hero .hero-name>span:hover{font-variation-settings:normal}
+.type-letter{display:inline-block;position:relative;flex:none;cursor:default}
+.type-glyph{display:block;pointer-events:none;transform-origin:50% 90%;transition:none;will-change:auto}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .portfolio-v2:not(.name-flight-active):not(.name-hero-hidden) .type-glyph{transition:transform 540ms cubic-bezier(.16,1.65,.32,1)}
+ .portfolio-v2:not(.name-flight-active):not(.name-hero-hidden) .type-letter:hover .type-glyph{transform:translateY(.115em) scaleY(.94);transition:transform 160ms cubic-bezier(.34,.02,.3,1)}
+}
+.hero-doodle-waves{width:clamp(90px,14vw,220px);right:1%;top:9%;transform:rotate(-13deg);color:#188949;opacity:1;z-index:1}
+.portfolio-v2 .studio-hero .hero-side{border:1.5px solid var(--ink);display:grid;grid-template-rows:auto auto auto;align-self:center;align-items:stretch;background:white;position:relative;z-index:3}
+.hero-portrait-panel{display:grid;grid-template-columns:clamp(77px,8.5vw,128px) minmax(0,1fr);align-items:start;gap:clamp(10px,1.4vw,20px);padding:clamp(14px,1.7vw,25px);min-height:0;border-bottom:1px solid var(--ink)}
+.hero-portrait-wrap{border:0;padding:0;aspect-ratio:1;overflow:hidden;min-height:0;box-shadow:3px 3px 0 #111}
+.portfolio-v2 .hero-portrait-panel .hero-portrait{position:static;width:100%;height:100%;min-height:0;object-position:center;filter:none;aspect-ratio:1}
+.hero-reel-note{padding:0;gap:10px;justify-content:start}
+.hero-reel-note p{font:400 clamp(13px,1.05vw,16px)/1.45 Space,Arial,sans-serif;margin:0}
+.hero-reel-note .hero-intro-lead{font:700 clamp(17px,1.6vw,25px)/1.1 Space,Arial,sans-serif;letter-spacing:-.045em}
+.portfolio-v2 .studio-hero .hero-proof .hero-index-number{font-family:var(--display-family);font-variation-settings:normal;font-weight:700;font-size:34px}
+.studio-hero .hero-proof a{padding:clamp(12px,1.3vw,20px);min-height:64px}
+.hero-editing{padding:12px clamp(13px,1.5vw,24px);background:#fff;border-top:1px solid var(--ink);display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;font-size:12px;line-height:1.3}
+.hero-editing strong{font:700 clamp(24px,2.2vw,36px)/1 var(--display-family);white-space:nowrap}
+.portfolio-v2 .hero-footer{bottom:13px}
+.portfolio-v2 .site-nav[data-tone=cream],.case-header[data-tone=cream],body.lab-page>.header[data-tone=cream]{--nav-field:var(--rose)}
+.portfolio-v2 .site-nav[data-tone=orange]{--nav-field:var(--palette-mint)}
+.portfolio-v2 .intro-track .pinboard,.board-continuation{background:var(--rose);color:#151213}
+.portfolio-v2 .intro-track .pinboard{min-height:0;display:flex;align-items:center;justify-content:center;padding:clamp(35px,4.3vw,70px) var(--pad) 48px;overflow:hidden}
+.board-inner{width:100%;max-width:1640px;margin:auto;position:relative;z-index:3;min-width:0}
+.board-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:0 0 clamp(24px,3vh,40px)}
+.board-head h2{font:700 clamp(49px,7vw,112px)/.87 var(--display-family);letter-spacing:.005em;max-width:75%;margin:0}
+.board-head h2 span{color:var(--rose-ink)}
+.board-head p{font:400 clamp(13px,1.25vw,18px)/1.4 Space,Arial,sans-serif;max-width:28ch;margin-bottom:.15em}
+.board-layout{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(0,.9fr);gap:clamp(24px,4vw,65px);align-items:center}
+.pin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,2.5vw,38px);list-style:none;padding:0;margin:0}
+.pin-note{--note-rotation:-1.65deg;--note-paper:#eaff4d;position:relative;min-width:0;transform:rotate(var(--note-rotation));box-shadow:3px 8px 14px #613b4c35;isolation:isolate;transition:transform 280ms cubic-bezier(.2,.8,.2,1),box-shadow 280ms ease}
+.pin-note:nth-child(2n){--note-rotation:1.9deg}.pin-note:nth-child(3n){--note-rotation:.7deg}.pin-note:nth-child(4n){--note-rotation:-1deg}
+.note-2{--note-paper:#fff}.note-3{--note-paper:#6affaf}.note-4{--note-paper:#fff8ab}
+.pin-note:before{content:"";position:absolute;z-index:2;top:-8px;left:calc(50% - 6px);width:13px;height:13px;border-radius:50%;background:#513246;box-shadow:2px 3px 1px #0004,inset 2px 2px 0 #ffffff55;pointer-events:none}
+.pin-note>a{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:#151213;background:var(--note-paper);padding:clamp(13px,1.35vw,22px);height:100%;min-height:0;border:0;position:relative;box-shadow:inset 0 18px 0 #00000008}
+.pin-note .pin-head{display:flex;justify-content:space-between;align-items:center;font:700 25px/1 var(--display-family);letter-spacing:.015em}
+.pin-arrow{font:700 25px/1 Space,sans-serif;transition:transform .18s ease}
+.pin-note h3{font:700 clamp(32px,3vw,48px)/.94 var(--display-family);text-transform:uppercase;letter-spacing:.012em;margin:0;overflow-wrap:anywhere}
+.pin-note p{font:400 clamp(13px,1.1vw,16px)/1.44 Space,Arial,sans-serif;margin:0}
+.note-category{font-size:11px;line-height:1.3;font-weight:700;margin-top:auto;padding-top:4px}
+.pin-note:focus-within{z-index:5;transform:rotate(0)}
+.pin-note a:focus-visible{outline:3px solid var(--rose-ink);outline-offset:5px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .pin-note:hover{transform:rotate(0) translateY(-5px);box-shadow:5px 12px 15px #613b4c38;z-index:4}
+ .pin-note:hover .pin-arrow{transform:translate(3px,-3px)}
+ .pin-note:active{transform:rotate(0) translateY(1px)}
+}
+.board-inspiration{display:grid;gap:18px;justify-items:center;min-width:0}
+.polaroid{margin:0;position:relative;background:#fff;padding:9px 9px 13px;box-shadow:3px 8px 13px #613b4c30;width:min(100%,240px);transform:rotate(5deg)}
+.polaroid:before{content:"";position:absolute;top:-10px;left:calc(50% - 28px);height:24px;width:56px;background:#fdf1a4bd;transform:rotate(-9deg);z-index:1}
+.polaroid img{width:100%;height:clamp(80px,10.5vw,140px);object-fit:cover;border:0}
+.polaroid figcaption{font:700 clamp(11px,1.05vw,15px)/1.25 Space,Arial,sans-serif;padding-top:8px}
+.polaroid small{display:block;font:400 10px/1.3 Space,sans-serif;margin-top:5px}
+.bath-polaroid{transform:rotate(-5deg);justify-self:end;width:min(94%,230px)}
+.board-continuation{padding:clamp(40px,5vw,90px) var(--pad);position:relative;isolation:isolate}
+.board-continuation .board-head,.board-continuation .pin-grid{max-width:1640px;margin-inline:auto}
+.board-continuation h2{font-size:clamp(40px,5.7vw,80px)}
+.pin-grid-small{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pin-grid-small .pin-note h3{font-size:clamp(27px,2.5vw,39px)}
+.pin-grid-small .pin-note>a{gap:9px}
+.pin-grid-small .pin-note p{font-size:14px}
+.portfolio-v2 .lateral-journey,.portfolio-v2 .about-panel{background:#fff}
+.portfolio-v2 .lateral-panel.about-panel{min-height:0;padding-block:clamp(54px,9vw,130px)}
+.portfolio-v2 .about-display h2{font-family:var(--display-family);font-weight:700;font-variation-settings:normal;line-height:.83;font-size:clamp(85px,12vw,185px)}
+.portfolio-v2 .about-display h2 span{color:var(--rose-ink)}
+.portfolio-v2 .home-lab,body.lab-page:not(.portfolio-v2){background:var(--rose-soft)}
+.portfolio-v2 .play-intro{padding-top:clamp(38px,5vw,75px)}
+.portfolio-v2 .play-intro h2,body.lab-page:not(.portfolio-v2) .lab-intro h1{font-family:var(--display-family);font-weight:700;font-variation-settings:normal;letter-spacing:.005em}
+.portfolio-v2 .play-intro h2{font-size:clamp(52px,8.2vw,125px);line-height:.86}
+.portfolio-v2 .play-intro h2 span,body.lab-page:not(.portfolio-v2) .lab-intro h1 span{color:var(--rose-ink)}
+/* Give experimental objects distinct framing, without changing their authored behaviours. */
+.study-lab{--study-paper:#fff;--study-ink:#181916}
+.study-grid{gap:clamp(14px,2vw,28px);background:transparent;border:0}
+.study-card{border:1px solid var(--study-ink);box-shadow:3px 4px 0 #151213;content-visibility:auto;contain-intrinsic-size:auto 450px}
+.study-stage::after{display:none}
+.study-stage::before{opacity:.2}
+.study-card .study-info{padding:18px 16px 9px}
+.study-card .study-card-meta{padding:9px 14px;letter-spacing:.02em}
+body.lab-page:not(.portfolio-v2) .lab-card .lab-stage{border-radius:4px;border:1px solid #272227;box-shadow:3px 4px 0 #272227;transition:box-shadow 180ms ease}
+body.lab-page:not(.portfolio-v2) .lab-info h2{font-weight:700}
+body.lab-page:not(.portfolio-v2) .lab-info p{color:#383038}
+body.lab-page:not(.portfolio-v2) .lab-intro h1{font-size:clamp(76px,17vw,235px);line-height:.8}
+.world-card .world-actions button,.study-button{transition:transform .15s ease,background-color .15s ease,color .15s ease}
+.world-card .world-actions button:active,.study-button:active{transform:translateY(2px)}
+.site-nav nav a:not(.nav-contact),.case-header nav a,.header nav a{transition:color 150ms ease}
+.site-nav nav a:hover:not(.nav-contact),.case-header nav a:hover,.header nav a:hover{color:var(--rose-ink)}
+@media(min-width:1100px) and (min-height:760px) and (prefers-reduced-motion:no-preference){
+ .portfolio-v2 .intro-journey.is-horizontal{height:calc(100svh - var(--nav-height) + clamp(230px,46vw,780px) + clamp(104px,11.5vw,175px))}
+ .portfolio-v2 .intro-journey.is-horizontal .work-cover.pinboard{padding-block:30px 42px;border-left:0}
+ .portfolio-v2 .intro-journey.is-horizontal .pinboard .board-head{margin-bottom:22px}
+}
+@media(max-width:1099px),(max-height:759px){
+ .portfolio-v2 .intro-journey:not(.is-horizontal) .work-cover.pinboard{padding:45px var(--pad) 60px;border-top:0}
+}
+@media(max-width:899px){
+ .portfolio-v2 .hero-grid.studio-hero{grid-template-columns:minmax(0,1fr);gap:22px}
+ .portfolio-v2 .studio-hero .hero-main{grid-column:1;grid-row:1;padding:0}
+ .portfolio-v2 .studio-hero .hero-side{grid-column:1;grid-row:2;border:1.5px solid var(--ink)}
+ .portfolio-v2 .studio-hero .hero-name{font-size:min(44cqw,50vh)}
+ .portfolio-v2 .studio-hero .hero-name>span{line-height:.77}
+ .hero-portrait-panel{grid-template-columns:clamp(82px,16vw,120px) minmax(0,1fr);gap:16px}
+ .hero-reel-note p{font-size:14px}.hero-reel-note .hero-intro-lead{font-size:21px}
+ .hero-doodle-waves{right:4%;top:7%;width:clamp(100px,22vw,190px)}
+ .hero-editing{font-size:13px}
+ .board-layout{grid-template-columns:1fr}
+ .board-inspiration{grid-template-columns:repeat(2,minmax(0,1fr));justify-items:start;gap:26px;padding:12px 10px 0}
+ .polaroid img{height:clamp(105px,24vw,160px)}
+ .bath-polaroid{justify-self:end}
+ .pin-grid-small{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:550px){
+ .portfolio-v2 .intro-v2{min-height:0;padding:22px var(--pad) 49px}
+ .portfolio-v2 .dock-name{font-size:clamp(19px,5.8vw,26px)}
+ .portfolio-v2 .studio-hero .hero-name{font-size:43.5cqw;padding-top:.03em}
+ .hero-reel-note .hero-intro-lead{font-size:18px}.hero-reel-note p{font-size:13px}
+ .hero-doodle-waves{right:1%;top:7%;width:27vw}
+ .hero-portrait-panel{padding:12px;gap:13px;grid-template-columns:78px minmax(0,1fr)}
+ .studio-hero .hero-proof a{padding:12px;gap:10px;min-height:64px}
+ .portfolio-v2 .studio-hero .hero-proof strong{font-size:15px}.portfolio-v2 .studio-hero .hero-proof a div span{font-size:13px}
+ .hero-editing{font-size:11px;gap:8px;padding:11px 12px}
+ .hero-editing strong{font-size:24px}
+ .board-head{align-items:start;flex-direction:column;gap:8px}
+ .board-head h2{max-width:100%;font-size:66px}
+ .board-continuation .board-head h2{font-size:54px}
+ .pin-grid,.pin-grid-small{grid-template-columns:1fr;gap:23px;padding-inline:4px}
+ .pin-note>a{padding:18px;min-height:0}
+ .pin-note h3,.pin-grid-small .pin-note h3{font-size:40px}
+ .pin-note p,.pin-grid-small .pin-note p{font-size:15px}
+ .board-inspiration{gap:14px;padding:4px}
+ .polaroid{padding:6px 6px 9px}
+ .polaroid img{height:92px}
+ .polaroid small{font-size:9px}
+ .portfolio-v2 .play-intro h2{font-size:clamp(48px,15vw,75px)}
+ .portfolio-v2 .site-nav nav{gap:10px;font-size:11px}
+}
+@media(max-width:365px){
+ .portfolio-v2 .site-nav nav{gap:7px;font-size:10px}
+ .portfolio-v2 .dock-name{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){
+ .type-glyph,.pin-note,.pin-arrow{transition:none!important;transform:none!important}
+ .pin-note{transform:rotate(var(--note-rotation))!important}
+}
+/* Keep the navigation contrasting with both mint and rose, and the pause
+   control clear of paper edges even on the shortest horizontal viewport. */
+@media(min-width:1100px) and (min-height:760px){
+ .portfolio-v2 .intro-sticky>.hero-life-toggle{bottom:3px}
+}
+.portfolio-v2 .site-nav[data-tone=rose]{--nav-field:var(--palette-mint)}
+.portfolio-v2 .studio-hero .hero-editing{grid-row:3}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .site-nav nav a:not(.nav-contact),.case-header nav a,.header nav a{position:relative;text-decoration:none}
+ .site-nav nav a:not(.nav-contact)::after,.case-header nav a::after,.header nav a::after{content:"";position:absolute;left:0;right:0;height:1px;bottom:8px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform 190ms cubic-bezier(.2,.8,.2,1)}
+ .site-nav nav a:not(.nav-contact):hover::after,.case-header nav a:hover::after,.header nav a:hover::after{transform:scaleX(1)}
+ .case-links a,.case-primary-links a,.cv-links a,.play-actions a{transition:background-color .17s ease,color .17s ease,transform .17s ease}
+ .case-links a:active,.case-primary-links a:active,.cv-links a:active,.play-actions a:active{transform:translateY(2px)}
+ .polaroid{transition:transform 250ms cubic-bezier(.2,.8,.2,1)}
+ .polaroid:hover{transform:rotate(1deg) translateY(-3px)}
+}
+/* Let the experiments themselves make the first impression. */
+.portfolio-v2 .play-intro{padding-bottom:18px}
+.portfolio-v2 .play-intro h2{font-size:clamp(48px,7vw,102px)}
+.portfolio-v2 .home-lab .study-lab{margin-top:0}
+.portfolio-v2 .home-lab .study-intro{padding:20px 0 15px;align-items:center}
+.portfolio-v2 .home-lab .study-intro h2,body.lab-page:not(.portfolio-v2) .study-intro h2{font-family:var(--display-family)!important;font-size:clamp(43px,6vw,83px)!important;line-height:.9;letter-spacing:.012em}
+.portfolio-v2 .home-lab .study-intro h2 br,body.lab-page:not(.portfolio-v2) .study-intro h2 br{display:none}
+.study-chapter{margin-top:22px}
+.study-chapter-head{padding-block:14px}
+.study-chapter-head h3{font-family:var(--display-family)!important;font-size:clamp(29px,4.2vw,57px)!important;line-height:.9;letter-spacing:.01em}
+.study-card-meta{font-size:11px;justify-content:flex-start;border-bottom:0}
+.study-stage{border-top:1px solid var(--study-ink)}
+.home-lab .study-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.home-lab .study-stage{height:clamp(230px,27vw,345px)}
+.home-lab .study-info h4{font-family:var(--display-family)!important;font-size:clamp(28px,3.1vw,45px)!important}
+body.lab-page:not(.portfolio-v2) .lab-intro{padding-top:40px;padding-bottom:38px;min-height:0}
+body.lab-page:not(.portfolio-v2) .lab-intro h1{font-size:clamp(56px,8.8vw,128px);line-height:.88;margin:12px 0 18px;max-width:100%}
+body.lab-page:not(.portfolio-v2) .lab-lead p{max-width:55ch;font-size:clamp(16px,1.5vw,21px)}
+body.lab-page:not(.portfolio-v2) .world-jump{gap:12px;margin-top:19px}
+body.lab-page:not(.portfolio-v2) .world-jump>a, .study-jump a{border:0!important;padding:8px 4px!important;background:transparent!important;color:var(--ink)!important;text-decoration:underline;text-underline-offset:4px;font:700 14px/1.3 Space,Arial,sans-serif!important;box-shadow:none!important}
+body.lab-page:not(.portfolio-v2) .world-jump>a:hover,.study-jump a:hover{color:var(--rose-ink)!important}
+body.lab-page:not(.portfolio-v2) .header .wordmark{font:700 clamp(23px,2.7vw,36px)/1 var(--display-family);letter-spacing:.01em;white-space:nowrap}
+body[data-project] .case-header .brand{font:700 clamp(25px,3vw,43px)/1 var(--display-family);white-space:nowrap;letter-spacing:.005em}
+body[data-project] .case-top h1.case-title{font-variation-settings:normal;font-weight:700;line-height:.93;letter-spacing:0}
+@media(max-width:700px){
+ .home-lab .study-grid{grid-template-columns:1fr}
+ .home-lab .study-stage{height:270px}
+ .portfolio-v2 .play-intro h2{font-size:clamp(46px,14vw,73px)}
+ body.lab-page:not(.portfolio-v2) .lab-intro h1{font-size:clamp(52px,15vw,85px)}
+ body.lab-page:not(.portfolio-v2) .lab-intro{padding-top:28px;padding-bottom:24px}
+ body.lab-page:not(.portfolio-v2) .header .wordmark{font-size:22px}
+}
+/* Home leads with the work, not another chapter title. Archive keeps a compact outline. */
+.portfolio-v2 .home-lab .study-intro{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.portfolio-v2 .home-lab .study-chapter-head p{display:none}
+.portfolio-v2 .home-lab .study-chapter{margin-top:16px}
+.portfolio-v2 .home-lab .study-chapter-head{padding:12px 0}
+.portfolio-v2 .home-lab .study-chapter-head h3{font-size:clamp(28px,3.6vw,48px)!important}
+.portfolio-v2 .home-lab .study-grid{gap:clamp(16px,2vw,26px);border:0;background:none}
+.portfolio-v2 .home-lab .study-stage{height:clamp(225px,22vw,295px)}
+body.lab-page:not(.portfolio-v2) .study-intro{align-items:center;padding:20px 0}
+body.lab-page:not(.portfolio-v2) .study-intro>p{font:400 clamp(15px,1.5vw,21px)/1.45 Space,Arial,sans-serif;max-width:34ch}
+body.lab-page:not(.portfolio-v2) .lab-intro{padding-bottom:24px}
+.study-card .monogram{--mon-fg:#fff}
+.study-card .monogram.inverse{--mon-bg:#fff}
+@media(max-width:700px){.portfolio-v2 .home-lab .study-stage{height:255px}}
+/* A browser hash navigation must not introduce a second horizontal offset
+   inside the sticky scene. Clipping prevents native scrollLeft on the panel. */
+.portfolio-v2 .intro-journey.is-horizontal .intro-sticky{overflow:clip}

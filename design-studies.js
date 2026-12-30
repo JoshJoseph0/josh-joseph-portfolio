@@ -73,7 +73,7 @@
   for(const x of studies.filter(x=>x.group===key&&(!featured||selected.has(x.id)))){
    index++;
    const article=document.createElement('article');article.className='study-card';article.id='study-'+x.id;article.dataset.study=x.id;
-   const meta=document.createElement('div');meta.className='study-card-meta';meta.innerHTML=`<span>STUDY ${String(index).padStart(2,'0')}</span><span>${key.toUpperCase()}</span>`;
+   const meta=document.createElement('div');meta.className='study-card-meta';meta.innerHTML=`<span>${String(index).padStart(2,'0')}</span>`;
    const stage=document.createElement('div');stage.className='study-stage theme-'+x.theme;stage.innerHTML=x.markup;
    const info=document.createElement('div');info.className='study-info';const title=document.createElement('h4');title.textContent=x.title;const desc=document.createElement('p');desc.textContent=x.description;info.append(title,desc);
    const controls=document.createElement('div');controls.className='study-controls';const output=document.createElement('output');output.className='study-status';output.setAttribute('aria-live','polite');

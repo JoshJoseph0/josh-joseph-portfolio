@@ -2,7 +2,7 @@
 (()=>{
  const b=document.body,root=document.documentElement,hero=document.querySelector('.intro-v2'),nav=document.querySelector('.site-nav'),name=document.querySelector('.hero-name'),dock=document.querySelector('.dock-name'),journey=document.querySelector('.lateral-journey'),track=document.querySelector('.lateral-track'),opening=document.querySelector('.intro-journey'),introTrack=document.querySelector('.intro-track');
  if(!hero||!nav||!name||!dock||!opening||!introTrack)return;
- const motion=matchMedia('(prefers-reduced-motion: reduce)'),horiz=matchMedia('(min-width:1050px) and (min-height:650px) and (prefers-reduced-motion:no-preference)'),introHorizontal=matchMedia('(min-width:900px) and (min-height:650px) and (prefers-reduced-motion:no-preference)');
+ const motion=matchMedia('(prefers-reduced-motion: reduce)'),horiz=matchMedia('(min-width:1050px) and (min-height:650px) and (prefers-reduced-motion:no-preference)'),introHorizontal=matchMedia('(min-width:1100px) and (min-height:760px) and (prefers-reduced-motion:no-preference)');
  const original=[...name.children],destination=[...dock.children];
  const ghosts=original.map(s=>{const el=document.createElement('span');el.textContent=s.textContent;el.className='name-ghost';el.setAttribute('aria-hidden','true');b.append(el);return el;});
  let scheduled=false,baselines=[],keyboard=false,trackProgress=null,lastFrame=0,lastIntro=-1,lastVisible=null;
@@ -52,6 +52,7 @@
   const openingHorizontal=introHorizontal.matches&&!reduce;
   opening.classList.toggle('is-horizontal',openingHorizontal);
   const or=opening.getBoundingClientRect(),travel=opening.offsetHeight-visibleHeight(),ip=openingHorizontal?clamp((nav.offsetHeight-or.top-openingLead())/Math.max(1,travel-openingLead())):0;
+  if(openingHorizontal)opening.querySelector('.intro-sticky').scrollLeft=0;
   introTrack.style.transform=openingHorizontal?`translate3d(${-ip*50}%,0,0)`:'';
   root.dataset.heroSceneProgress=String(ip);
   root.dataset.heroCameraX=String(ip*opening.clientWidth);
@@ -59,7 +60,7 @@
   root.dataset.heroMotionActive=String(visible);
   if(ip!==lastIntro){lastIntro=ip;document.dispatchEvent(new Event('heroscenechange'));}
   if(visible!==lastVisible){lastVisible=visible;document.dispatchEvent(new Event('herovisibility'));}
-  const horizontal=horiz.matches&&!reduce;
+  const horizontal=false; // The about section no longer has an empty title slide.
   journey.classList.toggle('is-horizontal',horizontal);
   if(horizontal){
    const rect=journey.getBoundingClientRect(),height=journey.offsetHeight-(innerHeight-nav.offsetHeight),target=clamp((nav.offsetHeight-rect.top)/Math.max(1,height));
@@ -89,9 +90,16 @@
  document.addEventListener('focusin',e=>{if(e.target.closest('.lateral-panel')&&keyboard){journey.classList.remove('is-horizontal');track.style.transform='';}});
  document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;const el=document.getElementById(a.hash.slice(1));if(!el)return;e.preventDefault();history.pushState(null,'',a.hash);
   let y;if(el.id==='intro')y=0;
-  else if(el.id==='work'&&opening.classList.contains('is-horizontal'))y=opening.getBoundingClientRect().top+scrollY-nav.offsetHeight+opening.offsetHeight-visibleHeight();
+  else if(el.closest('#work')&&opening.classList.contains('is-horizontal'))y=opening.getBoundingClientRect().top+scrollY-nav.offsetHeight+opening.offsetHeight-visibleHeight();
   else if((el.id==='cv'||el.id==='about')&&journey.classList.contains('is-horizontal'))y=journey.getBoundingClientRect().top+scrollY-nav.offsetHeight;
   else y=el.getBoundingClientRect().top+scrollY-nav.offsetHeight-(matchMedia('(max-width:720px)').matches?(['play','work','about','project-list-section','study-lab','crft-lab','afterlight-lab','camera-mirror','little-interactions'].includes(el.id)?0:14):24);
   if(window.portfolioScrollTo)window.portfolioScrollTo(y,noMotion());else window.scrollTo({top:Math.max(0,y),behavior:noMotion()?'instant':'smooth'});});
- addEventListener('pageshow',()=>{reset();if(location.hash==='#work'&&opening.classList.contains('is-horizontal'))requestAnimationFrame(()=>{const y=opening.getBoundingClientRect().top+scrollY-nav.offsetHeight+opening.offsetHeight-visibleHeight();window.portfolioScrollTo?window.portfolioScrollTo(y,true):window.scrollTo(0,y);});});
+ function restoreWorkAnchor(){
+  const target=document.getElementById(location.hash.slice(1));
+  if(!target?.closest('#work')||!opening.classList.contains('is-horizontal'))return;
+  requestAnimationFrame(()=>{const y=opening.getBoundingClientRect().top+scrollY-nav.offsetHeight+opening.offsetHeight-visibleHeight();window.portfolioScrollTo?window.portfolioScrollTo(y,true):window.scrollTo(0,y);});
+ }
+ addEventListener('pageshow',()=>{reset();restoreWorkAnchor();});
+ document.fonts.ready.then(restoreWorkAnchor);
+ addEventListener('hashchange',restoreWorkAnchor);
 })();

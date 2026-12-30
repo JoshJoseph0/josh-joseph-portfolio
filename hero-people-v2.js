@@ -50,8 +50,8 @@
   width=w;height=h;worldSpan=span;ratio=Math.min(devicePixelRatio||1,mobile.matches?1.35:2);
   prepareSurface(canvas,heroContext,w,h);
   if(horizontal())prepareSurface(workCanvas,workContext,Math.max(1,work.clientWidth),Math.max(1,work.clientHeight));
-  heroMasks=textMasks(hero,'.hero-kicker,.hero-description,.hero-proof strong,.hero-proof span,.hero-reel-note strong,.hero-reel-note p,.hero-cta .quiet-arrow,.hero-footer span');
-  workMasks=textMasks(work,'.work-top>p,.work-next');
+  heroMasks=textMasks(hero,'.hero-kicker,.hero-description,.hero-proof strong,.hero-proof span,.hero-reel-note strong,.hero-reel-note p,.hero-editing,.hero-cta .quiet-arrow,.hero-footer span');
+  workMasks=textMasks(work,'.board-head>p,.board-head h2');
   if(changed)world=new CrowdWorld(width,height,{span,obstacles:[]});
   camera();draw();sync();
  }
