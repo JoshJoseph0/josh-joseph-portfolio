@@ -52,22 +52,13 @@
   mask.width=W;mask.height=H;mctx.clearRect(0,0,W,H);
   const previousX=hero.style.getPropertyValue('--squash-x'),previousY=hero.style.getPropertyValue('--squash-y'),previousState=hero.dataset.repairState,wasSquash=hero.classList.contains('is-squashing');
   hero.dataset.repairState='intact';hero.classList.remove('is-squashing');hero.style.setProperty('--squash-x','1');hero.style.setProperty('--squash-y','1');
-  const st=getComputedStyle(name),size=parseFloat(st.fontSize),fontFamily=st.fontFamily;
-  mctx.font=`700 ${size}px ${fontFamily}`;mctx.textBaseline='alphabetic';mctx.fillStyle=getComputedStyle(name).color;
-  floor=0;let minY=H,maxY=0;
-  for(const letter of name.querySelectorAll('.letter')){
-   const face=letter.querySelector('.letter-face'),r=letter.getBoundingClientRect(),s=getComputedStyle(face),char=face.textContent;
-   const x=r.left-rect.left,y=r.top-rect.top,line=parseFloat(s.lineHeight)||r.height;
-   const metrics=mctx.measureText(char),asc=metrics.fontBoundingBoxAscent||size*.93,desc=metrics.fontBoundingBoxDescent||size*.07;
-   const baseline=y+(line-asc-desc)/2+asc;
-   const stretch=innerWidth<=500?1.44:1,origin=y+r.height*.87;
-   mctx.save();mctx.translate(0,origin);mctx.scale(1,stretch);mctx.translate(0,-origin);mctx.fillText(char,x,baseline);mctx.restore();
-   minY=Math.min(minY,y);maxY=Math.max(maxY,r.bottom-rect.top);
-  }
-  floor=Math.min(H-12,maxY);hero.dataset.repairState=previousState||state;hero.style.setProperty('--squash-x',previousX||'1');hero.style.setProperty('--squash-y',previousY||'1');hero.classList.toggle('is-squashing',wasSquash);
+  // Both construction and demolition use precisely the same fitted glyph geometry.
+  if(window.NameGeometry){window.NameGeometry.paint(mctx,rect);floor=H*.97;}
+  else{const st=getComputedStyle(name);mctx.font=`700 ${st.fontSize} ${st.fontFamily}`;mctx.textBaseline='alphabetic';mctx.fillStyle=st.color;for(const letter of name.querySelectorAll('.letter')){const r=letter.getBoundingClientRect(),line=parseFloat(getComputedStyle(letter).lineHeight),mx=mctx.measureText(letter.textContent);mctx.fillText(letter.textContent,r.left-rect.left,r.top-rect.top+(line-mx.fontBoundingBoxAscent-mx.fontBoundingBoxDescent)/2+mx.fontBoundingBoxAscent)}floor=H*.97;}
+  hero.dataset.repairState=previousState||state;hero.style.setProperty('--squash-x',previousX||'1');hero.style.setProperty('--squash-y',previousY||'1');hero.classList.toggle('is-squashing',wasSquash);
   // Sample grid tracks viewport area. Alpha in each tile gives curved outer edges.
   const data=mctx.getImageData(0,0,W,H).data;
-  const step=innerWidth<701?Math.max(12,Math.round(Math.min(W/35,H/34))):Math.max(18,Math.round(Math.min(W/51,H/33)));
+  const step=innerWidth<701?Math.max(16,Math.round(Math.min(W/35,H/34))):Math.max(18,Math.round(Math.min(W/51,H/33)));
   const bucket=step*4,groupMap=new Map();tiles=[];groups=[];seed=147;
   for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){
    const tw=Math.min(step,W-x),th=Math.min(step,H-y);let ink=0;
