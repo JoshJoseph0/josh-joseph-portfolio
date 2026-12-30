@@ -6,7 +6,7 @@
  if(!context)return;
  const ctx=context,mask=document.createElement('canvas'),mctx=mask.getContext('2d',{willReadFrequently:true});
  const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t),easeOut=t=>1-Math.pow(1-t,3);
- let W=0,H=0,dpr=1,tiles=[],groups=[],workers=[],jobs=[],frame=0,state='intact',progress=0,explosionStart=0,buildElapsed=0,buildLast=0,buildDuration=0,ready=false,floor=0,shadow,world={clock:0},lastReport=-1,seed=147,resetTimer=0,signElapsed=0,signLast=0,signInstalled=false,signCrew=[];
+ let W=0,H=0,dpr=1,tiles=[],groups=[],workers=[],jobs=[],frame=0,state='intact',progress=0,explosionStart=0,buildElapsed=0,buildLast=0,buildDuration=0,ready=false,floor=0,shadow,world={clock:0},lastReport=-1,seed=147,resetTimer=0,signElapsed=0,signLast=0,signInstalled=false,signCrew=[],initialBuild=false;
  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const motionOff=()=>reduced.matches;
  const setState=s=>{state=s;hero.dataset.repairState=s;};
@@ -53,7 +53,7 @@
   const previousX=hero.style.getPropertyValue('--squash-x'),previousY=hero.style.getPropertyValue('--squash-y'),previousState=hero.dataset.repairState,wasSquash=hero.classList.contains('is-squashing');
   hero.dataset.repairState='intact';hero.classList.remove('is-squashing');hero.style.setProperty('--squash-x','1');hero.style.setProperty('--squash-y','1');
   // Both construction and demolition use precisely the same fitted glyph geometry.
-  if(window.NameGeometry){window.NameGeometry.paint(mctx,rect);floor=H*.97;}
+  if(window.NameGeometry){window.NameGeometry.paint(mctx,rect);floor=Math.min(H-10,name.getBoundingClientRect().bottom-rect.top);}
   else{const st=getComputedStyle(name);mctx.font=`700 ${st.fontSize} ${st.fontFamily}`;mctx.textBaseline='alphabetic';mctx.fillStyle=st.color;for(const letter of name.querySelectorAll('.letter')){const r=letter.getBoundingClientRect(),line=parseFloat(getComputedStyle(letter).lineHeight),mx=mctx.measureText(letter.textContent);mctx.fillText(letter.textContent,r.left-rect.left,r.top-rect.top+(line-mx.fontBoundingBoxAscent-mx.fontBoundingBoxDescent)/2+mx.fontBoundingBoxAscent)}floor=H*.97;}
   hero.dataset.repairState=previousState||state;hero.style.setProperty('--squash-x',previousX||'1');hero.style.setProperty('--squash-y',previousY||'1');hero.classList.toggle('is-squashing',wasSquash);
   // Sample grid tracks viewport area. Alpha in each tile gives curved outer edges.
@@ -70,28 +70,46 @@
    g.tiles.push(tile);g.tx+=tile.cx;g.ty+=tile.cy;tiles.push(tile);
   }
   groups=[...groupMap.values()];groups.forEach(g=>{g.tx/=g.tiles.length;g.ty/=g.tiles.length});
-  // Actual debris piles from adjoining chunks are spaced along the floor;
-  // each little worker later collects its own group of fragments.
+  // Pack each fragment against the floor or a previously placed fragment.
+  // Use a coarse heightfield and alpha bounds so even an edge sliver has a real
+  // support point; no randomly elevated rubble. Paper settles at a slight angle.
   groups.sort((a,b)=>a.tx-b.tx||a.ty-b.ty);
-  const cols=Math.max(7,Math.floor((W-58)/(innerWidth<701?37:61))),rows=Math.ceil(groups.length/cols);
-  groups.forEach((g,i)=>{
-   const col=i%cols,row=Math.floor(i/cols);
-   g.px=clamp(26+(col+.5+(row%2?.22:-.18))*(W-58)/cols+(random()-.5)*(W-58)/cols*.92,16,W-20);
-   // Floor is the viewport bottom, not the bottom edge of the glyphs.
-   // Spread actual chunks across the ground; irregular staggered layers build a shallow rubble bank.
-   const pileDepth=Math.min(65,H*.10);
-   g.py=H-11-(row%3)*(pileDepth/3)-(random()*9);
+  const colWidth=Math.max(4,step*.30),cols=Math.ceil(W/colWidth),top=Array(cols).fill(H-1);
+  let occupiedCells=0;
+  for(const [gi,g] of groups.entries()){
+   const anchor=clamp((gi+.5)*W/groups.length+(random()-.5)*step*2,step,W-step);
+   let px=0,py=0;
    for(const t of g.tiles){
-    t.sx=W/2+(t.cx-W/2)*1.06;t.sy=floor+(t.cy-floor)*.145;
-    t.lx=clamp(g.px+(t.cx-g.tx)*.36+t.scatterX,10,W-10);t.ly=clamp(g.py+(t.cy-g.ty)*.27+t.scatterY,H-Math.min(85,H*.13),H-t.h*.28-2);
+    let minX=t.w,maxX=0,minY=t.h,maxY=0;
+    for(let yy=0;yy<t.h;yy++)for(let xx=0;xx<t.w;xx++)if(data[((t.y+yy)*W+t.x+xx)*4+3]>35){minX=Math.min(minX,xx);maxX=Math.max(maxX,xx);minY=Math.min(minY,yy);maxY=Math.max(maxY,yy);}
+    const cx=clamp(anchor+(t.cx-g.tx)*.40+(random()-.5)*step*2,5,W-5);
+    // Paper lies flat on the floor plane. Calculate projected rotated alpha
+    // bounds and pack them onto a uniformly supported shallow pile.
+    const angle=(random()-.5)*2.8,scale=.38+random()*.12,flat=.59,cs=Math.cos(angle),sn=Math.sin(angle);
+    const pts=[[minX,maxY],[maxX,maxY],[minX,minY],[maxX,minY]].map(([x,y])=>{x-=t.w/2;y-=t.h/2;return [(x*cs-y*sn)*scale,(x*sn+y*cs)*scale*flat];});
+    const rx0=Math.min(...pts.map(p=>p[0])),rx1=Math.max(...pts.map(p=>p[0])),ry0=Math.min(...pts.map(p=>p[1])),ry1=Math.max(...pts.map(p=>p[1]));
+    const c0=clamp(Math.floor(cx/colWidth),1,cols-2),span=Math.max(1,Math.ceil((rx1-rx0+1)/colWidth));
+    let best=c0,bestFloor=-1,bestScore=-Infinity;
+    for(let c=0;c<=cols-span;c++){
+      const f=Math.min(...top.slice(c,c+span)),score=f-Math.abs(c-c0)*.028+(random()-.5)*.55;
+      if(score>bestScore){bestScore=score;bestFloor=f;best=c;}
+    }
+    const x=(best+span/2)*colWidth-(rx0+rx1)/2+(random()-.5)*colWidth*.65,y=bestFloor-ry1;
+    const height=Math.max(.65,(ry1-ry0)*.67);
+    for(let c=best;c<best+span&&c<cols;c++){top[c]=bestFloor-height;occupiedCells++;}
+    t.angle=angle;t.restScale=scale;t.restFlat=flat;t.spin=(random()-.5)*2;t.lx=clamp(x,3,W-3);t.ly=y;
+    t.sx=W/2+(t.cx-W/2)*1.06;t.sy=floor+(t.cy-floor)*.145;t.flight=.72+random()*.18;
+    px+=t.lx;py+=t.ly;
    }
-  });
+   g.px=px/g.tiles.length;g.py=py/g.tiles.length;
+  }
+  hero.dataset.groundedPieces=String(tiles.length);hero.dataset.supportedColumns=String(occupiedCells);hero.dataset.pileDepth=String(Math.round(H-Math.min(...top)));
   hero.dataset.particleCount=String(tiles.length);hero.dataset.groupCount=String(groups.length);
   return tiles.length>0;
  }
- function tileAt(t,x,y,scale,angle=0){
+ function tileAt(t,x,y,scale,angle=0,flatten=1){
   if(x<-40||y<-40||x>W+40||y>H+40)return;
-  ctx.save();ctx.translate(x,y);if(angle)ctx.rotate(angle);ctx.scale(scale,scale);
+  ctx.save();ctx.translate(x,y);ctx.scale(1,flatten);if(angle)ctx.rotate(angle);ctx.scale(scale,scale);
   ctx.drawImage(mask,t.x,t.y,t.w,t.h,-t.w/2,-t.h/2,t.w,t.h);ctx.restore();
  }
  function clear(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);}
@@ -99,10 +117,10 @@
   clear();
   const done=t>=1;
   for(const piece of tiles){
-   if(done){tileAt(piece,piece.lx,piece.ly,.53,piece.angle);continue}
-   const x=mix(piece.sx,piece.lx,easeOut(t)),bounce=t>.81?Math.sin((t-.81)/.19*Math.PI)*H*.025:0;
-   const y=Math.min(piece.ly,mix(piece.sy,piece.ly,t*t)-Math.sin(t*Math.PI)*H*piece.arc-bounce);
-   tileAt(piece,x,y,mix(1,.53,ease(t)),piece.angle*t+Math.sin(t*Math.PI)*piece.spin);
+   if(done){tileAt(piece,piece.lx,piece.ly,piece.restScale,piece.angle,piece.restFlat);continue}
+   const f=clamp(t/piece.flight),after=clamp((t-piece.flight)/(1-piece.flight)),x=mix(piece.sx,piece.lx,easeOut(f)),bounce=f>=1?Math.sin(after*Math.PI*2)**2*(1-after)*6:0;
+   const y=f<1?Math.min(piece.ly,mix(piece.sy,piece.ly,f*f)-Math.sin(f*Math.PI)*H*piece.arc*.19):piece.ly-bounce;
+   tileAt(piece,x,y,mix(1,piece.restScale,ease(f)),piece.angle*f+Math.sin(f*Math.PI)*piece.spin,mix(1,piece.restFlat,ease(f)));
   }
   // A few bold motion streaks illustrate the impact; no strobe/flash.
   if(t<.58){
@@ -120,7 +138,7 @@
   button.disabled=true;button.style.setProperty('--sign-shift','-110vw');button.style.setProperty('--sign-tilt','-7deg');button.dataset.installed='false';
  }
  function rebuildButton(){
-  const visible=state==='shattered'&&progress<.035&&!reduced.matches;
+  const visible=state==='shattered'&&!reduced.matches&&(signInstalled||progress<.29);
   button.hidden=!visible;
   if(visible){canvas.hidden=false;if(!signInstalled)requestDraw();}
   else if(!signInstalled)signLast=0;
@@ -142,7 +160,7 @@
   shadow=ctx.createRadialGradient(-3,1,0,-3,1,15);shadow.addColorStop(0,'#40372b33');shadow.addColorStop(1,'#40372b00');
   world.clock=t;
   const signWidth=button.offsetWidth;
-  const cx=W/2+slide,base=H-39,edge=cx+signWidth/2;
+  const cx=W*(W<801?.5:.59)+slide,base=H-39,edge=cx+signWidth/2;
   const crew=signPeople(),mobile=W<701;
   if(t<pullEnd){
    // The two forward workers physically pull the sign along the ground.
@@ -184,11 +202,13 @@
  // Work orders: reuse the original little people's appearance and articulated
  // walking cycle. Each crew member travels to a genuine cluster of rubble,
  // crouches, carries that bundle and places its tiles at the original coordinates.
- function prepareJobs(){
+ function prepareJobs(first=false){
   seed=891;workers=[];jobs=[];lastReport=-1;
-  const count=Math.min(groups.length,innerWidth<701?14:28);
-  // Start the reconstruction at the base of the letters, stacking upward.
-  const work=[...groups].sort((a,b)=>b.ty-a.ty||a.tx-b.tx);
+  // On the initial visit most of the name is already legible, while the
+  // original crew pins the remaining paper sections in place.
+  groups.forEach((g,i)=>{g.job=null;g.preplaced=first&&(i%4!==0);});
+  const work=groups.filter(g=>!g.preplaced).sort((a,b)=>b.ty-a.ty||a.tx-b.tx);
+  const count=Math.min(work.length,innerWidth<701?(first?9:14):(first?18:28));
   for(let i=0;i<count;i++){
    workers.push({id:i,x:22+(W-52)*(i+.5)/count,y:H+25+(i%3)*8,scale:(W<701?.88:1.12)+random()*.18,shirt:['#242e2a','#d36137','#9ca982','#e5dfce','#71864f','#25302f'][i%6],skin:['#bc8d70','#e2b694','#946b53'][i%3],pants:i%5===0?'#414638':'#252b28',hair:i%4,queue:[],clock:i*.032,gait:0,phoneBlend:0,sitBlend:0,actualSpeed:0,waveUntil:0});
   }
@@ -210,12 +230,12 @@
   const tPlace=clamp((t-j.placeAt)/(j.end-j.placeAt));return{x:j.dest.x,y:j.dest.y,gait:0,phone:1-tPlace,sit:.2*Math.sin(tPlace*Math.PI),angle:0};
  }
  function pileAt(piece,t){
-  const j=piece.g.job;if(!j||t<j.pickAt){tileAt(piece,piece.lx,piece.ly,.53,piece.angle);return;}
+  const j=piece.g.job;if(piece.g.preplaced){tileAt(piece,piece.cx,piece.cy,1,0);return;}if(!j||t<j.pickAt){tileAt(piece,piece.lx,piece.ly,piece.restScale,piece.angle,piece.restFlat);return;}
   if(t>=j.end){tileAt(piece,piece.cx,piece.cy,1,0);return;}
   const point=workerPoint(j,t),sc=j.worker.scale,bx=point.x+4*sc+(piece.cx-piece.g.tx)*.16,by=point.y-24*sc+(piece.cy-piece.g.ty)*.16;
   if(t<j.liftAt){
    const k=easeOut(clamp((t-j.pickAt)/(j.liftAt-j.pickAt)));
-   tileAt(piece,mix(piece.lx,bx,k),mix(piece.ly,by,k),mix(.53,.34,k),mix(piece.angle,0,k));return;
+   tileAt(piece,mix(piece.lx,bx,k),mix(piece.ly,by,k),mix(piece.restScale,.34,k),mix(piece.angle,0,k),mix(piece.restFlat,1,k));return;
   }
   if(t<j.placeAt){tileAt(piece,bx,by,.34,0);return;}
   const k=easeOut(clamp((t-j.placeAt)/(j.end-j.placeAt)));
@@ -245,13 +265,13 @@
   for(const piece of tiles){const j=piece.g.job;if(j&&t>=j.pickAt&&t<j.end)pileAt(piece,t)}
   // A tiny paper-dust puff marks each successful placement.
   for(const j of jobs){const a=(t-j.end)/.18;if(a>=0&&a<1){ctx.save();ctx.globalAlpha=(1-a)*.65;ctx.fillStyle='#ffe9b0';for(let k=0;k<3;k++){const angle=k*Math.PI*2/3;ctx.beginPath();ctx.arc(j.g.tx+Math.cos(angle)*(8+14*a),j.g.ty+Math.sin(angle)*(8+14*a),1.7*(1-a)+.7,0,Math.PI*2);ctx.fill()}ctx.restore()}}
-  const completed=jobs.filter(j=>t>=j.end).reduce((n,j)=>n+j.g.tiles.length,0),percent=Math.floor(completed/Math.max(1,tiles.length)*100);
+  const completed=groups.filter(g=>g.preplaced).reduce((n,g)=>n+g.tiles.length,0)+jobs.filter(j=>t>=j.end).reduce((n,j)=>n+j.g.tiles.length,0),percent=Math.floor(completed/Math.max(1,tiles.length)*100);
   hero.dataset.rebuildProgress=String(percent);
   const report=Math.floor(percent/5);
   if(report!==lastReport){status.textContent=percent>=100?'FRAGMENTS RESTORED!':`REBUILDING… ${percent}%`;lastReport=report;}
  }
  function finish(){
-  paintBuild(buildDuration);setState('intact');hero.dataset.crewCount='0';hero.dataset.rebuildProgress='100';
+  initialBuild=false;paintBuild(buildDuration);setState('intact');hero.dataset.crewCount='0';hero.dataset.rebuildProgress='100';
   hero.style.setProperty('--squash-x','1');hero.style.setProperty('--squash-y','1');hero.classList.remove('is-squashing');
   clearTimeout(resetTimer);canvas.classList.add('is-finishing');hero.classList.add('name-just-restored');requestAnimationFrame(()=>{if(state==='intact')canvas.style.opacity='0';});resetTimer=setTimeout(()=>{if(state==='intact'){canvas.hidden=true;canvas.classList.remove('is-finishing');canvas.style.opacity='1';hero.classList.remove('name-just-restored');}},420);status.hidden=true;button.hidden=true;explosionStart=0;buildElapsed=0;buildLast=0;
  }
@@ -261,10 +281,10 @@
   // Away from the hero, freeze the repair timeline and avoid wasted rAF work.
   if(progress>.57&&!(state==='shattered'&&explosionStart)){buildLast=0;return;}
   if(state==='shattered'){
-   const t=explosionStart?clamp((now-explosionStart)/980):1;
+   const t=explosionStart?clamp((now-explosionStart)/1250):1;
    paintRubble(t);
    if(t<1){requestDraw();return;}explosionStart=0;
-   if(progress<.035&&!signInstalled){
+   if(progress<.29&&!signInstalled){
     if(!signLast)signLast=now;signElapsed+=Math.min(.06,(now-signLast)/1000);signLast=now;
     paintSign(signElapsed);
     if(signElapsed>=signDuration){signInstalled=true;button.disabled=false;button.dataset.installed='true';button.style.setProperty('--sign-shift','0px');button.style.setProperty('--sign-tilt','-2deg');button.style.setProperty('--sign-thump','0px');paintRubble(1);}
@@ -281,6 +301,7 @@
   progress=clamp(p);
   if(reduced.matches)return;
   if(!ready)return;
+  if(state==='building'&&initialBuild&&progress>.018){finish();}
   if(state==='intact'){
    const t=clamp(progress/.31);
    const s=ease(t);
@@ -290,7 +311,7 @@
   else if(state==='building'){if(progress<=.57)requestDraw();else buildLast=0;}
  }
  function build(){
-  if(state!=='shattered'||progress>.035||reduced.matches||!signInstalled)return;
+  if(state!=='shattered'||progress>.29||reduced.matches||!signInstalled)return;
   if(!tiles.length&&!sample())return;
   clearTimeout(resetTimer);canvas.classList.remove('is-finishing');canvas.style.opacity='1';explosionStart=0;clear();paintRubble(1);prepareJobs();button.hidden=true;status.hidden=false;status.textContent='REBUILDING… 0%';setState('building');buildElapsed=0;buildLast=0;lastReport=-1;hero.dataset.rebuildProgress='0';requestDraw();
  }
@@ -299,10 +320,13 @@
  let resizeTimer=0;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{
   if(!ready||reduced.matches)return;
   const wasBuilding=state==='building';if(!sample())return;
-  if(wasBuilding){prepareJobs();buildElapsed=0;buildLast=0;lastReport=-1;requestDraw();}
+  if(wasBuilding){prepareJobs(initialBuild);buildElapsed=0;buildLast=0;lastReport=-1;requestDraw();}
   else if(state==='shattered'){explosionStart=0;requestDraw();}
  },120)},{passive:true});
  reduced.addEventListener('change',()=>{if(reduced.matches){if(frame)cancelAnimationFrame(frame);frame=0;setState('intact');canvas.hidden=true;button.hidden=true;status.hidden=true;hero.classList.remove('is-squashing');hero.style.setProperty('--squash-x','1');hero.style.setProperty('--squash-y','1');}else{ready=sample();onScroll(Number(document.querySelector('.studio-stage').dataset.workProgress||0));}});
  window.NameRepair={scroll:onScroll};
- document.fonts.ready.then(()=>{ready=sample();onScroll(Number(document.querySelector('.studio-stage').dataset.workProgress||0));});
+ document.fonts.ready.then(()=>{
+  window.NameGeometry?.fit();ready=sample();const p=Number(document.querySelector('.studio-stage').dataset.workProgress||0);onScroll(p);
+  if(ready&&!reduced.matches&&p<.015&&!location.hash){initialBuild=true;canvas.hidden=false;prepareJobs(true);setState('building');buildElapsed=0;buildLast=0;status.hidden=true;button.hidden=true;requestDraw();}
+ });
 })();

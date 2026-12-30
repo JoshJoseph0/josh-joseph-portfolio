@@ -53,12 +53,16 @@
  let active=null,clearTimer;
  function hide(){zones.forEach(z=>z.classList.remove('is-visible'));active=null;}
  function show(i){
-  if(reduced.matches)return;
+  if(reduced.matches||hero.dataset.repairState!=='intact'||hero.classList.contains('is-squashing'))return;
   clearTimeout(clearTimer);hide();
   const zone=zones[i%2];zone.innerHTML=`<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><style>${styles}</style>${art[i]}</svg>`;
   zone.classList.add('is-visible');hero.dataset.letterArt=String(i);active=i;
  }
+ const updateKeys=()=>{const enabled=!reduced.matches&&hero.dataset.repairState==='intact'&&!hero.classList.contains('is-squashing');letters.forEach(el=>el.tabIndex=enabled?0:-1);if(!enabled)hide();};
  letters.forEach((el,i)=>{
+  el.removeAttribute('aria-hidden');el.setAttribute('role','button');el.setAttribute('aria-label',el.textContent+' — reveal a Post-it illustration');
+  el.addEventListener('focus',()=>show(i));el.addEventListener('blur',()=>{if(active===i)hide()});
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(active===i)hide();else show(i)}else if(e.key==='Escape')hide()});
   el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')show(i)});
   el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&active===i){clearTimer=setTimeout(hide,320)}});
   let t;
@@ -66,5 +70,5 @@
   el.addEventListener('pointerup',e=>{if(t&&e.pointerId===t[2]&&Math.hypot(e.clientX-t[0],e.clientY-t[1])<10){show(i);clearTimer=setTimeout(hide,2200)}t=null});
   el.addEventListener('pointercancel',()=>t=null);
  });
- reduced.addEventListener('change',hide);
+ new MutationObserver(updateKeys).observe(hero,{attributes:true,attributeFilter:['data-repair-state','class']});updateKeys();reduced.addEventListener('change',updateKeys);
 })();
