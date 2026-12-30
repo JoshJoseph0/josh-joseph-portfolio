@@ -3,7 +3,7 @@
  const nav=document.querySelector('.site-nav,.case-header,body.lab-page>.header');
  if(!nav)return;
  let queued=false;
- const coloured='.work-v2,.work-cover,.lab-panel,.world-collection,.site-contact,.case-footer';
+ const coloured='.intro-v2,.work-cover,.lab-panel,.world-collection,.site-contact,.case-footer';
  function update(){
   queued=false;
   const r=nav.getBoundingClientRect();
