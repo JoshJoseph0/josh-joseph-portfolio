@@ -44,7 +44,7 @@
  function resistance(p){if(p<0)return Math.max(-.095,p*.12);if(p>2)return Math.min(2.095,2+(p-2)*.12);return p}
  function moveBy(n){snap((raf?target:Math.round(position))+n)}
  function startDrag(e){
-  if(e.button!==0||drag||pinDrag||e.target.closest('.pushpin,[data-reset],button,input,textarea,select'))return;
+  if(e.button!==0||drag||pinDrag||e.target.closest('[data-pin],.pushpin,[data-reset],button,input,textarea,select'))return;
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,from:position,lastX:e.clientX,lastT:performance.now(),speed:0,active:false};
  }
  function moveDrag(e){
@@ -66,6 +66,7 @@
   snap(end,speed*.75);
  }
  stage.addEventListener('pointerdown',startDrag);stage.addEventListener('pointermove',moveDrag,{passive:false});stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);stage.addEventListener('lostpointercapture',endDrag);
+ stage.addEventListener('pointerdown',e=>{if(e.isPrimary)clickGuard=0},true);
  stage.addEventListener('click',e=>{if(performance.now()<clickGuard){e.preventDefault();e.stopImmediatePropagation()}},true);
  stage.addEventListener('dragstart',e=>e.preventDefault());
  // Restore the old draggable pushpins, separately from dragging the entire board.
@@ -78,12 +79,49 @@
  for(const [index,item] of items.entries()){
   item.style.setProperty('--paper-flex',String([.65,1,.82,1.07][index%4]));
   const pin=item.querySelector('.pushpin');if(!pin)continue;
-  pin.addEventListener('pointerdown',e=>{if(e.button!==0||pinDrag)return;e.preventDefault();e.stopPropagation();item._motionMove?.cancel();clearTimeout(item._repinTimer);item.classList.remove('is-repinning');const o=offsets(item);pinDrag={id:e.pointerId,item,pin,x:e.clientX,y:e.clientY,ox:o.x,oy:o.y};item.style.zIndex=String(++stack);item.classList.add('is-dragging');pin.setPointerCapture(e.pointerId)});
-  pin.addEventListener('pointermove',e=>{if(!pinDrag||e.pointerId!==pinDrag.id)return;e.preventDefault();e.stopPropagation();const d=pinDrag,b=limit(item,d.ox+e.clientX-d.x,d.oy+e.clientY-d.y);set(item,b.x,b.y)});
-  const release=e=>{if(e.type==="lostpointercapture"&&e.target!==pin)return;if(!pinDrag||e.pointerId!==pinDrag.id)return;e.stopPropagation();pinDrag=null;item.classList.remove('is-dragging');item.classList.add('is-repinning');item._repinTimer=setTimeout(()=>item.classList.remove('is-repinning'),470);try{pin.releasePointerCapture(e.pointerId)}catch{}};
-  pin.addEventListener('pointerup',release);pin.addEventListener('pointercancel',release);pin.addEventListener('lostpointercapture',release);
+  // A press is a click until it exceeds the movement threshold. Capture
+  // only after then, so actual links and buttons still activate normally.
+  item.addEventListener('pointerdown',e=>{
+   if(e.button!==0||!e.isPrimary||pinDrag||drag||e.target.closest('[data-pin]')!==item)return;
+   if(e.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+   if(stage.dataset.settled!=='true')return;
+   e.stopPropagation();
+   const o=offsets(item);
+   pinDrag={id:e.pointerId,item,pin,x:e.clientX,y:e.clientY,ox:o.x,oy:o.y,active:false,threshold:e.pointerType==='touch'?9:6};
+  });
   pin.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(e.key))return;e.stopPropagation();e.preventDefault();if(e.key==='Home'){reset(item,true);return}const o=offsets(item),n=e.shiftKey?28:12,b=limit(item,o.x+(e.key==='ArrowLeft'?-n:e.key==='ArrowRight'?n:0),o.y+(e.key==='ArrowUp'?-n:e.key==='ArrowDown'?n:0));item.style.zIndex=String(++stack);movePaper(item,b.x,b.y)});
  }
+ // Use window listeners while a press is pending; a fast drag can leave
+ // the source before capture begins. The actual object is the drag handle.
+ function movePinned(e){
+  const d=pinDrag;if(!d||e.pointerId!==d.id)return;
+  const dx=e.clientX-d.x,dy=e.clientY-d.y;
+  if(!d.active){
+   if(Math.hypot(dx,dy)<d.threshold)return;
+   if(stage.dataset.settled!=='true'){pinDrag=null;return}
+   d.active=true;d.item._motionMove?.cancel();clearTimeout(d.item._repinTimer);
+   d.item.classList.remove('is-repinning');d.item.style.zIndex=String(++stack);
+   d.item.classList.add('is-dragging');stage.dataset.objectDragging='true';
+   try{d.item.setPointerCapture(e.pointerId)}catch{}
+  }
+  if(e.cancelable)e.preventDefault();e.stopPropagation();
+  const p=limit(d.item,d.ox+dx,d.oy+dy);set(d.item,p.x,p.y);
+ }
+ function releasePinned(e){
+  const d=pinDrag;if(!d||e.pointerId!==d.id)return;
+  if(e.type==='lostpointercapture'&&e.target!==d.item)return;
+  pinDrag=null;
+  if(!d.active)return; // Keep the browser's original click and link target.
+  e.stopPropagation();if(e.cancelable)e.preventDefault();
+  clickGuard=performance.now()+400;stage.dataset.objectDragging='false';
+  d.item.classList.remove('is-dragging');d.item.classList.add('is-repinning');
+  d.item._repinTimer=setTimeout(()=>d.item.classList.remove('is-repinning'),470);
+  try{if(d.item.hasPointerCapture(e.pointerId))d.item.releasePointerCapture(e.pointerId)}catch{}
+ }
+ window.addEventListener('pointermove',movePinned,{passive:false,capture:true});
+ window.addEventListener('pointerup',releasePinned,true);
+ window.addEventListener('pointercancel',releasePinned,true);
+ stage.addEventListener('lostpointercapture',releasePinned);
  surfaces.forEach(surface=>surface.querySelector('[data-reset]')?.addEventListener('click',()=>surface.querySelectorAll('[data-pin]').forEach(item=>reset(item,true))));nav.forEach(b=>b.addEventListener('click',()=>{snap(Number(b.dataset.go));stage.focus({preventScroll:true})}));
  addEventListener('keydown',e=>{if(e.defaultPrevented||e.target.closest('a,button,input,select,textarea'))return;if(e.key==='ArrowRight'){e.preventDefault();moveBy(1)}else if(e.key==='ArrowLeft'){e.preventDefault();moveBy(-1)}});
  stage.addEventListener('wheel',e=>{
@@ -95,5 +133,11 @@
  },{passive:false});
  function hashIndex(){const id=location.hash.slice(1);const el=id&&document.getElementById(id);return el?Number(el.closest('.slot')?.dataset.boardNumber||1)-1:(id==='work'||id.startsWith('project-')?1:id==='play'?2:0)} function hash(){snap(hashIndex())}
  addEventListener('hashchange',hash);addEventListener('resize',()=>{draw();items.forEach(item=>reset(item,false))},{passive:true});reduce.addEventListener('change',()=>{if(!drag&&!wheelState){stop();settled()}});
- target=hashIndex();settled();
+ // First entry from outside the portfolio always presents the ME board.
+ // Deliberate internal deep links (e.g. Back to work) still work.
+ let internalEntry=false;
+ try{const from=new URL(document.referrer);internalEntry=from.origin===location.origin&&from.pathname.startsWith(location.pathname.replace(/index\.html$/,''))}catch{}
+ target=internalEntry?hashIndex():0;
+ if(!internalEntry&&location.hash){history.replaceState(null,'',location.pathname+location.search)}
+ settled();
 })();

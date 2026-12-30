@@ -29,7 +29,6 @@
   ],{duration:small?390:550,delay,fill:'none'});
  };
  letters.forEach(el=>{
-  el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')letterBounce(el)});
   const press=()=>{letterBounce(el);const group=[...el.parentElement.querySelectorAll('.name-letter')],i=group.indexOf(el);if(group[i-1])letterBounce(group[i-1],true,45);if(group[i+1])letterBounce(group[i+1],true,65)};
   el.addEventListener('click',press);
   el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();press()}});
@@ -79,15 +78,9 @@
   const effect=effects[button.dataset.effect];if(effect)effect(r,a,svg);
   button.dataset.playCount=String(Number(button.dataset.playCount||0)+1);
  }
- // Deliberate hover previews the character, a click always plays the full action.
+ // Sticker effects are only activated by an actual click (or keyboard activation).
  document.querySelectorAll('.studio-sticker').forEach(button=>{
-  let timer=0;
-  button.addEventListener('pointerenter',e=>{
-   if(e.pointerType!=='mouse'||reduce.matches)return;
-   clearTimeout(timer);timer=setTimeout(()=>{if(button.matches(':hover')&&!button.dataset.activated)run(button)},230);
-  });
-  button.addEventListener('pointerleave',()=>clearTimeout(timer));
-  button.addEventListener('click',()=>{clearTimeout(timer);run(button)});
+  button.addEventListener('click',()=>run(button));
  });
  // Googly eyes look at the visitor, but only inside the active board and only
  // in response to actual pointer movement. No perpetual animation loop.
