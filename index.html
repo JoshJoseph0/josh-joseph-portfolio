@@ -454,6 +454,15 @@ body{font-family:Arial,sans-serif}
 .studio-sticker:hover{scale:1}
 #intro .contact-stickers .contact-sticker a:hover svg{animation:none;transform:none}
 #work .project-note:hover .project-art img{scale:1}
+/* The name print is the bottom sheet of the collage, even when picked up,
+   focused, or assigned a higher inline stack number by a drag. */
+#intro .intro-layout>.name-print{z-index:0!important}
+/* Keep the rubber letter's hover press separate from click-triggered bounce.
+   Transform the face, not its hit area, so the hover never flickers. */
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ #intro .name-letter .letter-face{transform:translateY(0) scale(1);transition:transform 560ms cubic-bezier(.2,1.65,.4,1)}
+ #boards:not([data-object-dragging="true"]) #intro .name-letter:hover .letter-face{transform:translateY(.10em) scale(1.05,.83);transition:transform 125ms cubic-bezier(.3,.1,.45,1)}
+}
 @media(prefers-reduced-motion:reduce){.studio-sticker:hover{scale:none}}
 </style></head>
 <body>
