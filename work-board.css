@@ -1,0 +1,100 @@
+/* New clean board system. Only the old My Work paper collage has been
+   restored, on the exact timber/cork reference image. */
+html,body{background:#9f7b58!important}
+.boards{touch-action:pan-y}
+.slot{pointer-events:auto}
+.slot[aria-hidden=true]{pointer-events:none}
+.board.work-scene{display:block;background:transparent;container-type:inline-size}
+#work .cork-surface{position:absolute;inset:clamp(12px,1.45vw,26px);min-height:0!important;height:auto!important;width:auto!important;background:transparent!important;box-shadow:none!important;overflow:auto;scrollbar-width:none;touch-action:pan-y;padding:clamp(16px,2vw,28px);font:400 15px/1.4 Space,Arial,sans-serif;color:#231f1a;isolation:isolate}
+#work .cork-surface::-webkit-scrollbar{display:none}
+#work .cork-surface::before{display:none}
+#work .paper-item{touch-action:pan-y;cursor:default}
+#work .pushpin{cursor:grab;touch-action:none}
+#work .paper-item.is-dragging{cursor:grabbing}
+#work .project-link{cursor:pointer}
+#work .board-reset{align-self:end;pointer-events:auto;z-index:20}
+.work-number{position:absolute;right:35px;top:34px;font:700 19px/1 Space,Arial,sans-serif;color:#302014;opacity:.72;pointer-events:none}
+#work .board-label p{font-size:clamp(12px,1.25vw,17px)}
+#work .work-layout{min-width:0}
+#work .sticker-collage{flex:none}
+@media(min-width:1050px) and (min-height:690px){
+ #work .cork-surface{display:block;overflow:hidden}
+ #work .work-layout,#work .identity-column,#work .work-main,#work .featured-grid,#work .contact-line,#work .memory-strip{display:contents}
+ #work [data-pin]{position:absolute;margin:0}
+ #work .project-note{--note-size:min(19.3cqw,28.4dvh);width:var(--note-size);max-width:none;aspect-ratio:1}
+ #about{top:13%;left:4.5%;width:16%;max-width:215px;--r:-7deg;--pin-x:62%}
+ #bio{top:46%;left:2.6%;width:21%;--r:4.7deg;--pin-x:24%}
+ #cv{top:73%;left:5%;width:18.3%;--r:-4.5deg;--pin-x:65%}
+ #project-uni-with-autism{top:10%;left:28%;--r:-5.8deg;--pin-x:21%}
+ #project-george{top:14%;left:52%;--r:5deg;--pin-x:76%}
+ #project-virgin-money{top:47.5%;left:30%;--r:4.7deg;--pin-x:32%}
+ #project-crft{top:45%;left:56%;--r:-5.5deg;--pin-x:74%}
+ #music-note{top:9%;left:78.5%;width:16.5%;max-width:205px;--r:8deg;--pin-x:28%}
+ #bath-note{top:39%;left:80%;width:15.5%;max-width:190px;--r:-7deg;--pin-x:60%}
+ #london-note{top:70%;left:75.8%;width:15.5%;max-width:193px;--r:5deg;--pin-x:28%}
+ #editing{top:83%;left:36%;width:22%;max-width:242px;--r:-5deg;--pin-x:80%;padding:7px}
+ #editing strong{font-size:clamp(27px,3vw,42px)}
+ #work .board-reset{position:absolute!important;bottom:8px;right:10px}
+ #work .board-label{z-index:5;position:relative}
+ #work .board-label p{position:absolute;left:46%;top:-2px;right:auto;transform:rotate(1.5deg)}
+ #work .sticker-collage{position:absolute;inset:0;display:block;pointer-events:none;z-index:0;padding:0}
+ #work .fixed-sticker{position:absolute;width:clamp(35px,5vw,67px)}
+ .sticker-sun{left:23%;top:4%;transform:rotate(-8deg)}
+ .sticker-moon{left:48%;top:5%;transform:rotate(-20deg)}
+ .sticker-saturn{left:72%;top:5%;transform:rotate(11deg)}
+ .sticker-record{left:24%;top:73%;width:clamp(35px,4.25vw,58px);transform:rotate(-9deg)}
+ .sticker-bolt{left:51%;top:73%;transform:rotate(19deg)}
+ .sticker-code{left:62%;top:86%;transform:rotate(-9deg)}
+ .sticker-flower{left:92%;top:73%;transform:rotate(15deg)}
+}
+@media(min-width:1050px) and (min-height:690px) and (max-height:810px){
+ #work .project-note{--note-size:min(19cqw,26.4dvh)}
+ #about{width:14.7%;top:13%}#bio{top:46%;padding:11px}#cv{top:72%}
+ #music-note{width:14.5%}#bath-note{width:14%}#london-note{width:13.7%;top:68%}
+ #editing{top:83%;padding:6px}#editing strong{font-size:30px}
+ .bio-main{font-size:16px;margin-bottom:5px}.bio-note p+p{font-size:12px}
+}
+@media(max-width:1049px),(max-height:689px){
+ #work .work-layout{display:grid;grid-template-columns:1fr;gap:24px}
+ #work .identity-column{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:13px}
+ #work .contact-line{grid-column:1/-1}
+ #work .featured-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+ #work .sticker-collage{position:relative;display:flex;gap:5px;align-items:center;padding:8px 0}
+ #work .fixed-sticker{position:static;width:clamp(25px,5vw,50px)}
+ #work .project-note{--note-size:min(100%,280px);max-width:var(--note-size)}
+ #work .memory-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+ #work .mini-polaroid{max-width:100%}
+ #work .board-label{align-items:start;padding:0 3px}
+ #work .board-label p{max-width:50%;font-size:13px}
+ #work .board-label h2{font-size:31px}
+ #work .portrait-polaroid{width:100%;max-width:230px;margin:0}
+ #work .bio-note{margin:0;padding:12px}
+ #work .work-main{gap:23px}
+ #work .cork-surface{padding:13px 15px 22px}
+ .work-number{top:26px;right:25px;font-size:16px}
+}
+@media(max-width:500px){
+ #work .cork-surface{padding:15px 9px 24px}
+ #work .featured-grid{grid-template-columns:1fr;gap:20px}
+ #work .project-note{--note-size:min(100%,255px)}
+ #work .identity-column{gap:11px}
+ #work .board-label{padding:0;gap:6px}
+ #work .board-label h2{font-size:27px;padding:5px 8px}
+ #work .board-label p{font-size:12px;max-width:45%}
+ #work .bio-main{font-size:14px}
+ #work .bio-note p+p{font-size:11px}
+ #work .fixed-sticker{width:clamp(22px,5.1vw,40px)}
+ .work-number{display:none}
+}
+/* Composite the textured wooden frame, not the entire populated board. */
+.board{filter:none!important}.board::before{filter:drop-shadow(3px 10px 8px #3b211d70)}
+@media(min-width:1050px) and (min-height:690px){
+ #work .project-note{--note-size:min(17.8cqw,26.4dvh)}
+ #project-george{top:11.5%;left:52%}#project-crft{top:48%;left:56%}
+ #project-virgin-money{top:48.5%;left:30%}
+ #about{top:13%;width:14.7%}#bio{top:46%;width:21%}#cv{top:75%}
+ #music-note{width:15.2%}#bath-note{width:14.7%}#london-note{width:14.5%;top:69%}
+ #editing{top:83%;left:38%}
+}
+/* The heading strip is decorative; its full-width box must not intercept a pin. */
+#work .board-label{pointer-events:none}

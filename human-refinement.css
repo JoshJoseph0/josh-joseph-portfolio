@@ -1,0 +1,137 @@
+/* A readable portfolio, not a new visual identity. Shared action hierarchy and spacing. */
+:root{--read-gap:clamp(24px,3.5vw,48px);--section-gap:clamp(58px,7.5vw,112px)}
+.portfolio-v2 .hero-introduction{display:grid;grid-template-columns:clamp(76px,7.4vw,115px) minmax(0,1fr);gap:clamp(14px,1.4vw,22px);align-items:start}
+.hero-portrait{width:100%;aspect-ratio:1;object-fit:cover;object-position:center;display:block;border:1px solid var(--ink);border-radius:0}
+.portfolio-v2 .hero-introduction .hero-kicker{font-size:clamp(22px,2vw,34px);line-height:1.13;letter-spacing:-.035em;margin:0 0 10px}
+.portfolio-v2 .hero-introduction .hero-description{line-height:1.42;font-size:clamp(15px,1.22vw,19px)}
+.portfolio-v2 .hero-proof{margin-top:24px}
+.portfolio-v2 .hero-proof li{padding-block:14px;gap:8px}
+.portfolio-v2 .hero-proof strong{line-height:1.18}
+.portfolio-v2 .hero-proof span{line-height:1.43}
+.portfolio-v2 .hero-cta .quiet-arrow{font-weight:400}
+.portfolio-v2 .project-row a{padding-block:clamp(24px,2.9vw,42px)}
+.portfolio-v2 .project-row .project-name{line-height:1.06}
+.portfolio-v2 .project-detail p{line-height:1.45}
+.portfolio-v2 .project-detail span{font-weight:400;opacity:.92}
+.portfolio-v2 .about-display h2{line-height:.97}
+.portfolio-v2 .about-big{line-height:1.13;margin-bottom:22px}
+.portfolio-v2 .about-copy>p+p{margin-top:17px;line-height:1.6}
+.portfolio-v2 .cv-area{margin-top:30px}
+.portfolio-v2 .cv-links .quiet-arrow{font-weight:400}
+.portfolio-v2 .play-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;max-width:none}
+.portfolio-v2 .play-actions a,.portfolio-v2 .play-actions button{border:0!important;background:transparent!important;color:inherit!important;padding:6px 0;min-height:44px;text-decoration:underline;text-underline-offset:4px;font-weight:400;font-size:15px}
+.portfolio-v2 .play-actions button{border-left:1px solid currentColor!important;padding-left:14px}
+.portfolio-v2 .home-lab .camera-lab,.portfolio-v2 .home-lab .study-lab,.portfolio-v2 .home-lab .world-labs{margin-block:var(--section-gap)}
+.portfolio-v2 .home-lab .camera-heading,.portfolio-v2 .home-lab .study-intro{margin-bottom:var(--read-gap)}
+.portfolio-v2 .home-lab .study-chapter{margin-top:var(--read-gap);margin-bottom:var(--section-gap)}
+.portfolio-v2 .home-lab .study-card .study-info p{line-height:1.5}
+.portfolio-v2 .home-lab .study-controls,.portfolio-v2 .home-lab .world-actions{row-gap:12px}
+.portfolio-v2 .home-lab .study-button,.portfolio-v2 .home-lab .world-actions button{border:1px solid currentColor;border-radius:0;min-height:44px;box-shadow:none}
+.portfolio-v2 .home-lab .study-status{font-weight:400}
+.portfolio-v2 .world-collection header>p{line-height:1.5}
+.portfolio-v2 .archive-callout p{line-height:1.55}
+.portfolio-v2 .site-contact .contact-big{line-height:.98}
+body[data-project] .case-top{padding:clamp(28px,5vw,72px) 0 var(--read-gap)}
+body[data-project] .case-top .case-back{font-weight:400;min-height:44px;margin-bottom:20px}
+body[data-project] .case-top h1.case-title{font-size:clamp(54px,8vw,120px);line-height:1.08;letter-spacing:-.035em;margin-bottom:22px}
+body[data-project] .case-lead{font-size:clamp(19px,2vw,27px);font-weight:400;line-height:1.48;max-width:58ch;letter-spacing:-.01em}
+body[data-project] .case-primary-links{margin-top:24px;gap:12px 24px}
+body[data-project] .case-primary-links .case-primary{padding:13px 17px;min-height:48px;border:1px solid var(--ink)}
+body[data-project] .case-primary-links .case-secondary{font-weight:400;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+body[data-project] .case-facts{margin-top:var(--read-gap);gap:22px;padding-block:26px}
+body[data-project] .case-facts dt{font-size:12px;line-height:1.4;text-transform:none;letter-spacing:0;margin-bottom:7px}
+body[data-project] .case-facts dd{font-size:16px;line-height:1.5}
+body[data-project] .case-columns{margin-top:var(--section-gap);gap:var(--read-gap)}
+body[data-project] .case-index{padding:0 0 20px;position:sticky;align-self:start;top:110px}
+body[data-project] .case-index summary{font-weight:700;font-size:15px;min-height:44px;cursor:pointer}
+body[data-project] .case-index nav{display:grid;gap:12px;margin-top:10px}
+body[data-project] .case-index nav a{font-size:14px;line-height:1.45;min-height:32px;text-decoration:underline;text-underline-offset:4px}
+body[data-project] .case-story section{padding:var(--read-gap) 0 calc(var(--read-gap) + 10px);scroll-margin-top:95px}
+body[data-project] .case-story section:first-child{border-top:0;padding-top:0}
+body[data-project] .case-story h2,body[data-project] .case-story h3{font-size:clamp(28px,3.5vw,48px);line-height:1.1;letter-spacing:-.015em;margin-bottom:20px;text-wrap:balance}
+body[data-project] .case-story p{font-size:clamp(16px,1.35vw,19px);line-height:1.65;margin-bottom:20px}
+body[data-project] .case-story .process-figure,body[data-project] .case-story .case-figure{margin-top:30px}
+body[data-project] figcaption{line-height:1.55;font-size:14px;margin-top:12px}
+body[data-project] .case-context{margin-top:var(--section-gap)}
+body[data-project] .case-footer{padding-block:50px}
+body[data-project] .case-footer .case-footer-small{margin-top:24px;line-height:1.5}
+@media(min-width:900px) and (min-height:650px){
+ .portfolio-v2 .hero-side{align-self:center;width:min(100%,500px)}
+ .portfolio-v2 .hero-name{font-size:clamp(120px,min(17.1vw,34vh),345px)}
+}
+@media(max-width:899px){
+ .portfolio-v2 .intro-v2{min-height:0;overflow:visible;padding:clamp(34px,6vw,60px) var(--pad) 76px;align-content:start}
+ .portfolio-v2 .hero-grid{gap:32px;align-content:start;margin-block:0}
+ .portfolio-v2 .hero-name{font-size:clamp(78px,23vw,180px);line-height:1;gap:6px;letter-spacing:-.035em}
+ .portfolio-v2 .hero-name>span{line-height:1.01}
+ .portfolio-v2 .hero-side{gap:25px;width:100%}
+ .portfolio-v2 .hero-introduction{grid-template-columns:clamp(76px,22vw,112px) minmax(0,1fr);gap:17px}
+ .portfolio-v2 .hero-introduction .hero-kicker{font-size:clamp(21px,5.5vw,29px);margin-bottom:10px}
+ .portfolio-v2 .hero-introduction .hero-description{font-size:16px;line-height:1.5;max-width:42ch}
+ .portfolio-v2 .hero-proof{margin-top:26px;grid-template-columns:1fr}
+ .portfolio-v2 .hero-proof li{grid-row:auto;grid-template-columns:minmax(100px,.8fr) minmax(0,1.2fr);grid-template-rows:auto;gap:16px;padding:13px 0;font-size:14px;align-items:start}
+ .portfolio-v2 .hero-proof li+li{border-left:0;border-top:1px solid #18191655}
+ .portfolio-v2 .hero-proof strong{font-size:15px;letter-spacing:-.02em}
+ .portfolio-v2 .hero-cta{gap:10px 20px}
+ .portfolio-v2 .hero-cta .primary-arrow,.portfolio-v2 .hero-cta .quiet-arrow{font-size:14px}
+ .portfolio-v2 .hero-footer{bottom:23px;font-size:12px}
+ .portfolio-v2 .hero-life-toggle{bottom:10px}
+ .portfolio-v2 .work-cover{min-height:0;padding:54px var(--pad) 36px}
+ .portfolio-v2 .work-cover .work-top{gap:22px;padding-bottom:25px}
+ .portfolio-v2 .work-cover .work-top h2{font-size:clamp(62px,17.5vw,125px);line-height:.98}
+ .portfolio-v2 .work-top>p{font-size:18px;font-weight:400;line-height:1.5}
+ .portfolio-v2 .work-next{position:static}
+ .portfolio-v2 #project-list-section{padding-top:16px;padding-bottom:72px}
+ .portfolio-v2 .project-row a{padding-block:25px;gap:10px 14px}
+ .portfolio-v2 .project-row .project-name{font-size:clamp(29px,8vw,47px);line-height:1.09}
+ .portfolio-v2 .project-detail p{font-size:16px;line-height:1.5}
+ .portfolio-v2 .project-detail span{font-size:12px;line-height:1.4;margin-top:10px}
+ .portfolio-v2 .about-panel{padding-block:68px;gap:42px}
+ .portfolio-v2 .about-display h2{font-size:clamp(64px,16vw,130px);line-height:1}
+ .portfolio-v2 .about-big{font-size:32px;margin-bottom:18px}
+ .portfolio-v2 .about-copy{font-size:17px}
+ .portfolio-v2 .lab-panel{padding-block:66px}
+ .portfolio-v2 .lab-panel h2{font-size:clamp(96px,26vw,190px);line-height:.98;margin:24px 0}
+ .portfolio-v2 .lab-panel-foot p{font-size:21px;line-height:1.4;font-weight:400}
+ .portfolio-v2 .play-intro{padding-top:58px;gap:26px}
+ .portfolio-v2 .play-intro h2{font-size:clamp(42px,10.8vw,78px);line-height:1.06}
+ .portfolio-v2 .home-lab .camera-heading h2,.portfolio-v2 .home-lab .study-intro h2{font-size:clamp(48px,13vw,80px)!important;line-height:1.05}
+ .portfolio-v2 .home-lab .camera-heading>p,.portfolio-v2 .home-lab .study-intro>p{line-height:1.55;margin-top:6px}
+ .portfolio-v2 .home-lab .study-card .study-info{padding-top:22px}
+ .portfolio-v2 .home-lab .study-card+.study-card,.portfolio-v2 .home-lab .world-card+.world-card{margin-top:20px;padding-top:20px}
+ .portfolio-v2 .archive-callout{padding:22px;margin-top:64px}
+ .portfolio-v2 .archive-callout h2{font-size:clamp(42px,11vw,69px);line-height:1.08}
+ body[data-project] .case-top{padding-block:22px 36px}
+ body[data-project] .case-top h1.case-title{font-size:clamp(42px,11vw,74px);line-height:1.12;overflow-wrap:normal;margin-bottom:24px}
+ body[data-project="virgin-money"] .case-top h1.case-title,body[data-project="student-voices"] .case-top h1.case-title,body[data-project="creative-web"] .case-top h1.case-title{font-size:clamp(35px,9vw,62px);line-height:1.13}
+ body[data-project] .case-lead{font-size:19px;line-height:1.55}
+ body[data-project] .case-primary-links{margin-top:22px;gap:8px 20px}
+ body[data-project] .case-facts{margin-top:30px;gap:20px}
+ body[data-project] .case-columns{margin-top:40px;gap:32px}
+ body[data-project] .case-index{position:static;padding-bottom:14px}
+ body[data-project] .case-index nav a{min-height:44px}
+ body[data-project] .case-story section{padding:32px 0 44px;scroll-margin-top:12px}
+ body[data-project] .case-story h2,body[data-project] .case-story h3{font-size:clamp(29px,7.3vw,44px);line-height:1.12;margin-bottom:19px}
+ body[data-project] .case-story p{font-size:17px;line-height:1.65}
+ body[data-project] figcaption{font-size:13px;line-height:1.5}
+ body[data-project] .case-context{margin-top:40px}
+ .george-drawing{display:block;max-width:200px}
+}
+@media(max-width:360px){
+ .portfolio-v2 .hero-name{font-size:22.5vw}
+ .portfolio-v2 .hero-introduction{grid-template-columns:69px minmax(0,1fr);gap:13px}
+ .portfolio-v2 .hero-introduction .hero-kicker{font-size:19px}
+ .portfolio-v2 .hero-introduction .hero-description{font-size:15px}
+ .portfolio-v2 .hero-proof li{gap:10px;font-size:13px}
+ .portfolio-v2 .hero-proof strong{font-size:14px}
+}
+/* Keep the poster's decorative geometry clipped, and bring the mobile action forward. */
+.portfolio-v2 .hero-side>.hero-proof{margin-top:0}
+@media(min-width:900px){.portfolio-v2 .hero-side{gap:21px}}
+@media(max-width:899px){
+ .portfolio-v2 .intro-v2{overflow:hidden}
+ .portfolio-v2 .hero-side>.hero-cta{order:1}
+ .portfolio-v2 .hero-side>.hero-proof{order:2}
+ .portfolio-v2 .hero-side{gap:24px}
+ .portfolio-v2 .hero-side>.hero-proof{margin-top:1px}
+}
