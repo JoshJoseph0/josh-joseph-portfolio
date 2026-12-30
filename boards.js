@@ -3,7 +3,7 @@
  const stage=document.querySelector('#boards'),slots=[...stage.querySelectorAll('.slot')],status=document.querySelector('#board-status'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  let position=0,target=0,velocity=0,step=innerWidth,raf=0,last=0,animStart=0,animFrom=0,animDuration=420,drag=null,pinDrag=null,wheelTimer=0,wheelState=null,clickGuard=0,stack=20;
- const work=document.querySelector('#work .cork-surface');
+ const surfaces=[...stage.querySelectorAll('.cork-surface')],nav=[...document.querySelectorAll('[data-go]')];
  function draw(){
   step=stage.clientWidth||innerWidth;
   slots.forEach((slot,i)=>{slot.style.transform=`translate3d(${((i-position)*step).toFixed(3)}px,0,0)`;});
@@ -13,7 +13,7 @@
  function settled(){
   position=target=clamp(Math.round(target),0,2);velocity=0;last=0;draw();
   slots.forEach((s,i)=>{s.setAttribute('aria-hidden',String(i!==target));s.inert=i!==target});
-  status.textContent=`Board ${target+1} of 3`;stage.dataset.settled='true';
+  status.textContent=`Board ${target+1} of 3`;nav.forEach((b,i)=>i===target?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));stage.dataset.settled='true';
  }
  function animate(now){
   raf=0;if(drag||wheelState)return;
@@ -30,7 +30,7 @@
  function resistance(p){if(p<0)return Math.max(-.12,p*.16);if(p>2)return Math.min(2.12,2+(p-2)*.16);return p}
  function moveBy(n){snap((raf?target:Math.round(position))+n)}
  function startDrag(e){
-  if(e.button!==0||drag||pinDrag||e.target.closest('.pushpin,[data-reset],input,textarea,select'))return;
+  if(e.button!==0||drag||pinDrag||e.target.closest('.pushpin,[data-reset],button,input,textarea,select'))return;
   clearTimeout(wheelTimer);wheelState=null;stop();
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,from:position,lastX:e.clientX,lastT:performance.now(),speed:0,active:false};
  }
@@ -57,9 +57,9 @@
  // Restore the old draggable pushpins, separately from dragging the entire board.
  function offsets(item){return {x:Number(item.dataset.x||0),y:Number(item.dataset.y||0)}}
  function set(item,x,y){item.dataset.x=x;item.dataset.y=y;item.style.setProperty('--dx',x+'px');item.style.setProperty('--dy',y+'px')}
- function limit(item,x,y){const r=work.getBoundingClientRect(),b=item.getBoundingClientRect(),o=offsets(item);return {x:clamp(x,r.left+5-(b.left-o.x),r.right-5-(b.right-o.x)),y:clamp(y,r.top+5-(b.top-o.y),r.bottom-5-(b.bottom-o.y))}}
+ function limit(item,x,y){const surface=item.closest('.cork-surface'),r=surface.getBoundingClientRect(),b=item.getBoundingClientRect(),o=offsets(item),top=r.top-surface.scrollTop,bottom=top+surface.scrollHeight;return {x:clamp(x,r.left+5-(b.left-o.x),r.right-5-(b.right-o.x)),y:clamp(y,top+5-(b.top-o.y),bottom-5-(b.bottom-o.y))}}
  function reset(item){set(item,0,0);item.style.removeProperty('z-index');item.classList.remove('is-dragging','is-repinning')}
- const items=[...work.querySelectorAll('[data-pin]')];
+ const items=[...stage.querySelectorAll('[data-pin]')];
  for(const item of items){
   const pin=item.querySelector('.pushpin');if(!pin)continue;
   pin.addEventListener('pointerdown',e=>{if(e.button!==0||pinDrag)return;e.preventDefault();e.stopPropagation();const o=offsets(item);pinDrag={id:e.pointerId,item,pin,x:e.clientX,y:e.clientY,ox:o.x,oy:o.y};item.style.zIndex=String(++stack);item.classList.add('is-dragging');pin.setPointerCapture(e.pointerId)});
@@ -68,16 +68,16 @@
   pin.addEventListener('pointerup',release);pin.addEventListener('pointercancel',release);pin.addEventListener('lostpointercapture',release);
   pin.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(e.key))return;e.stopPropagation();e.preventDefault();if(e.key==='Home'){reset(item);return}const o=offsets(item),n=e.shiftKey?28:12,b=limit(item,o.x+(e.key==='ArrowLeft'?-n:e.key==='ArrowRight'?n:0),o.y+(e.key==='ArrowUp'?-n:e.key==='ArrowDown'?n:0));item.style.zIndex=String(++stack);set(item,b.x,b.y)});
  }
- work.querySelector('[data-reset]').addEventListener('click',()=>items.forEach(reset));
+ surfaces.forEach(surface=>surface.querySelector('[data-reset]')?.addEventListener('click',()=>surface.querySelectorAll('[data-pin]').forEach(reset)));nav.forEach(b=>b.addEventListener('click',()=>{snap(Number(b.dataset.go));stage.focus({preventScroll:true})}));
  addEventListener('keydown',e=>{if(e.defaultPrevented||e.target.closest('a,button,input,select,textarea'))return;if(e.key==='ArrowRight'){e.preventDefault();moveBy(1)}else if(e.key==='ArrowLeft'){e.preventDefault();moveBy(-1)}});
  stage.addEventListener('wheel',e=>{
   if(drag||pinDrag)return;
-  if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&position<.1&&work.scrollHeight>work.clientHeight+3&&e.target.closest('#work .cork-surface'))return;
+  const surface=e.target.closest('.cork-surface');if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&surface&&surface.scrollHeight>surface.clientHeight+3)return;
   e.preventDefault();const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,pixels=delta*(e.deltaMode===1?24:e.deltaMode===2?step:1);
   if(!wheelState){stop();wheelState={from:position};stage.dataset.settled='false'}position=resistance(position+pixels/step);draw();clearTimeout(wheelTimer);
   wheelTimer=setTimeout(()=>{const d=position-wheelState.from,from=wheelState.from;wheelState=null;let end=Math.round(position);if(Math.abs(d)>.14&&end===Math.round(from))end+=Math.sign(d);snap(end)},125);
  },{passive:false});
- function hash(){if(location.hash==='#play')snap(2);else if(location.hash)snap(0)}
+ function hashIndex(){const id=location.hash.slice(1);const el=id&&document.getElementById(id);return el?Number(el.closest('.slot')?.dataset.boardNumber||1)-1:(id==='work'||id.startsWith('project-')?1:id==='play'?2:0)} function hash(){snap(hashIndex())}
  addEventListener('hashchange',hash);addEventListener('resize',()=>{draw();items.forEach(reset)},{passive:true});reduce.addEventListener('change',()=>{if(!drag&&!wheelState){stop();settled()}});
- if(location.hash==='#play')target=2;settled();
+ target=hashIndex();settled();
 })();

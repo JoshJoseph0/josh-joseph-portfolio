@@ -1,0 +1,184 @@
+/* Josh's studio: the physical cork wall stays fixed; three printed collections
+   share the same frame, typography, ink, pushpins and restrained paper palette. */
+:root{--studio-ink:#211b17;--studio-orange:#ad441b;--studio-paper:#f9edcf;--studio-muted:#655040}
+html,body{background:#9f7b58!important}
+.boards{touch-action:pan-y}
+.slot{pointer-events:auto}
+.slot[aria-hidden=true]{pointer-events:none}
+.board{filter:none!important}
+.board::before{filter:drop-shadow(3px 10px 8px #3b211d70)}
+.board.studio-scene{position:relative!important;inset:auto!important;display:block!important;transform:none!important;background:transparent!important;padding:0!important;container-type:inline-size}
+.board .cork-surface{position:absolute!important;inset:clamp(12px,1.45vw,26px);height:auto!important;min-height:0!important;width:auto!important;display:flex;flex-direction:column;gap:clamp(16px,2.4vh,24px);padding:clamp(20px,2.4vw,36px);background:transparent!important;box-shadow:none!important;overflow:auto;scrollbar-width:none;touch-action:pan-y;isolation:isolate;font:400 14px/1.4 Space,Arial,sans-serif;color:var(--studio-ink)}
+.board .cork-surface::-webkit-scrollbar{display:none}
+.board .cork-surface:before{display:none}
+.board .paper-item{cursor:default;touch-action:pan-y;min-width:0}
+.board .pushpin{cursor:grab;touch-action:none;z-index:6}
+.board .paper-item.is-dragging{cursor:grabbing}
+.board .paper-item a{position:relative;z-index:1;cursor:pointer}
+.board .board-reset{font:400 15px/1 Hand,Arial,sans-serif;background:transparent;color:#2b1e16;border:0;min-height:30px;align-self:flex-end;text-decoration:underline;cursor:pointer;position:relative!important;inset:auto!important;z-index:8;padding:4px 8px}
+.board .board-reset:hover{color:#fff8d9}
+.studio-nav{position:fixed;z-index:30;bottom:max(5px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;padding:4px;background:#f8edce;border:1px solid #422c1e;box-shadow:2px 3px 3px #39210c60;font:700 13px/1 Space,Arial,sans-serif;white-space:nowrap}
+.studio-nav button{background:transparent;color:#2c2119;border:0;padding:8px 13px;font:inherit;cursor:pointer}
+.studio-nav button span{font-family:Hand,Arial,sans-serif;margin-right:3px;font-size:16px}
+.studio-nav button[aria-current]{background:#a7421e;color:#fff5de}
+.studio-nav button:focus-visible,.board a:focus-visible,.people-toggle:focus-visible{outline:2px solid #211b17;outline-offset:3px}
+.intro-layout{position:relative;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(22px,3vw,42px);flex:1;min-height:0;align-items:start}
+.name-print{--r:-1.15deg!important;--paper:var(--studio-paper)!important;padding:clamp(16px,2.25vw,32px);height:100%;display:flex;flex-direction:column;gap:12px}
+.name-print>.pushpin{left:10%}
+.print-top{position:relative;z-index:1;display:flex;justify-content:space-between;gap:16px;font:700 clamp(11px,1vw,15px)/1.2 Space,Arial,sans-serif;border-bottom:1px solid #6d4d37;padding-bottom:10px}
+.name-art{position:relative;flex:1;min-height:0;display:flex;align-items:center;overflow:hidden;isolation:isolate}
+.studio-people{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.studio-name{display:grid;grid-template-rows:1fr 1fr;width:100%;height:100%;min-height:0;position:relative;z-index:1;margin:0;color:var(--studio-orange);font:700 clamp(85px,18dvh,210px)/.81 Studio,Impact,sans-serif;letter-spacing:-.035em;user-select:none}
+.name-row{display:flex;align-items:center;position:relative;min-width:0;min-height:0;width:100%;white-space:nowrap;overflow:visible}
+.letter-group{display:inline-flex;width:max-content;min-width:max-content;transform-origin:0 50%;align-items:baseline}
+.name-letter{display:block;transform-origin:center bottom;transition:transform .55s cubic-bezier(.25,1.8,.35,1);cursor:default}
+.name-letter:hover{transform:translateY(5%) scaleY(.81);transition:transform .17s cubic-bezier(.2,.8,.4,1)}
+.name-doodle{position:absolute;z-index:2;right:0;top:45%;width:16%;color:#1f2019;pointer-events:none;transform:rotate(-10deg);opacity:.75}
+.hero-role{font:700 clamp(18px,2.1vw,31px)/1.11 Space,Arial,sans-serif;margin:0;max-width:95%;letter-spacing:-.045em;position:relative;z-index:2}
+.hero-proof{display:grid;grid-template-columns:1fr 1fr 1.17fr;border-top:1px solid #775644;padding-top:13px;gap:12px}
+.hero-proof a{min-width:0;display:flex;flex-direction:column;text-decoration:none;color:var(--studio-ink);gap:4px;border-right:1px solid #aa9175;padding-right:8px}
+.hero-proof a:last-child{border:0;padding:0}
+.hero-proof strong{font:700 clamp(12px,1.4vw,21px)/1.05 Space,Arial,sans-serif;letter-spacing:-.045em}
+.hero-proof span{font:400 clamp(10px,.9vw,13px)/1.25 Space,Arial,sans-serif}
+.hero-proof a:hover strong{text-decoration:underline;color:var(--studio-orange)}
+.personal-collage{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.4vw,20px);align-items:start;align-content:start;padding:5px 4px}
+.personal-collage .portrait-polaroid{width:100%;max-width:none;margin:0;--r:5deg;padding:8px}
+.personal-collage .film-window{aspect-ratio:1;overflow:hidden}
+.personal-collage .film-window img{width:100%;height:100%;object-fit:cover}
+.personal-collage .portrait-polaroid .handwritten{font-size:clamp(18px,2vw,25px)}
+.personal-intro{--r:-3deg;--paper:#f8e68f!important;padding:16px 13px;font:400 clamp(12px,1vw,15px)/1.32 Space,Arial,sans-serif}
+.personal-intro p{margin:0 0 10px}.personal-intro p:last-child{margin:0}
+.personal-intro .handwritten{font-size:clamp(19px,2.1vw,28px);line-height:1}
+.personal-collage #cv{grid-column:1/-1;--r:1.5deg;max-width:none;width:100%;margin:0;padding:11px 15px;background:#f9edcf}
+.personal-collage .contact-links{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px}
+.personal-collage .contact-links a{color:#302119}
+.personal-memories{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:3px}
+.personal-memories .mini-polaroid{max-width:none;width:100%;margin:0;padding:6px 6px 8px}
+.personal-memories .mini-polaroid:nth-child(2){--r:4deg}.personal-memories .mini-polaroid:nth-child(3){--r:-4deg}
+.personal-memories .handwritten{font-size:clamp(12px,1.45vw,19px);line-height:1.1}
+.personal-memories .photo-credit{font-size:8px;line-height:1.12;display:block;overflow-wrap:anywhere}
+.personal-collage #editing{grid-column:1/-1;margin:0;--r:-2deg;background:#dae6ad;padding:7px 12px;display:flex;align-items:center;gap:12px}
+.personal-collage #editing strong{font:700 clamp(22px,3.2vw,44px)/1 Studio,Impact,sans-serif;white-space:nowrap}
+.personal-collage #editing span{font-size:12px;line-height:1.2}
+#intro .sticker-collage{position:absolute;inset:0;display:block;pointer-events:none;z-index:0;padding:0}
+#intro .fixed-sticker{position:absolute;width:clamp(25px,3.5vw,48px)}
+#intro .sticker-sun{left:1%;top:1%;transform:rotate(-10deg)}
+#intro .sticker-moon{right:1%;top:1%;transform:rotate(12deg)}
+#intro .sticker-saturn{left:60%;top:8%;transform:rotate(16deg)}
+#intro .sticker-record{right:1%;top:49%;transform:rotate(-12deg)}
+#intro .sticker-bolt{left:59%;top:48%;transform:rotate(-9deg)}
+#intro .sticker-code{left:1%;bottom:2%;transform:rotate(7deg)}
+#intro .sticker-flower{right:1%;bottom:1%;transform:rotate(-15deg)}
+#intro .board-reset{position:absolute!important;bottom:2px!important;right:4px!important}
+.people-toggle{position:absolute;bottom:4px;left:15px;border:0;background:none;color:#35261c;font:400 13px Hand,Arial,sans-serif;cursor:pointer;text-decoration:underline;padding:6px}
+.studio-board-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;color:#2c2018;padding:0 2px 8px;border-bottom:2px solid #64381e80;flex:none}
+.studio-board-heading h2{font:700 clamp(36px,6.1vw,93px)/.9 Studio,Impact,sans-serif;letter-spacing:-.009em;margin:0}
+.studio-board-heading p{max-width:260px;margin:0 0 3px;font-weight:700;font-size:clamp(12px,1.15vw,16px);line-height:1.25}
+.studio-projects{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.5vw,36px);align-items:center;flex:1;min-height:0;padding:10px 4px}
+.studio-projects .project-note{--r:-3deg;margin:0;width:100%;max-width:none;aspect-ratio:1;align-self:center}
+.studio-projects .project-note:nth-child(2){--r:2.3deg;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) translateY(-9px)}
+.studio-projects .project-note:nth-child(3){--r:-1.4deg;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) translateY(8px)}
+.studio-projects .project-note:nth-child(4){--r:3.6deg}
+.studio-projects .project-link{min-height:0}
+.process-strip{display:grid;grid-template-columns:1.5fr repeat(4,minmax(0,1fr));gap:12px;align-items:center;background:#f7ead0;padding:12px 14px;transform:rotate(-.5deg);box-shadow:2px 3px 8px #40211259}
+.process-label .handwritten{font-size:clamp(20px,2vw,27px);line-height:1}
+.process-label p{font-size:12px;margin:4px 0 0;max-width:180px}
+.process-strip a{display:flex;flex-direction:column;gap:4px;color:var(--studio-ink);text-decoration:none;font-size:11px;font-weight:700}
+.process-strip img{width:100%;height:clamp(40px,10dvh,100px);object-fit:cover;object-position:top;background:#fdfbf4}
+.process-strip a:hover{text-decoration:underline}
+.studio-experiments{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(12px,1.8vw,26px);padding:8px 5px}
+.studio-experiments .experiment-polaroid{margin:0;min-height:0;display:block;padding:8px}
+.studio-experiments .experiment-link{display:flex;flex-direction:column;min-height:0;height:100%;color:var(--studio-ink)}
+.studio-experiments .experiment-art{flex:1;min-height:40px;aspect-ratio:auto;margin:0}
+.studio-experiments .experiment-link h3{font:400 clamp(15px,1.75vw,25px)/1 Hand,Arial,sans-serif;margin:6px 0 3px}
+.studio-experiments .experiment-link p{font-size:clamp(10px,.9vw,13px);margin:0;line-height:1.15}
+.experiment-footer{display:flex;justify-content:space-between;gap:12px;align-items:center;flex:none}
+.archive-link{font-weight:700;color:#241b14;text-decoration:underline;text-underline-offset:3px}
+@media(min-width:1050px) and (min-height:690px){
+ .board .cork-surface{overflow:hidden}
+ #intro .cork-surface{padding:clamp(24px,2.7vw,40px) clamp(31px,3.2vw,47px) 33px}
+ .personal-collage{max-height:100%}
+}
+@media(max-height:810px) and (min-width:1050px){
+ .personal-collage{gap:12px}.personal-intro{padding:11px 9px}.personal-intro p{margin-bottom:6px}
+ .personal-memories .film-window{aspect-ratio:1.35}.personal-memories .photo-credit{font-size:7px}
+ .personal-collage #editing span{font-size:11px}
+ .board .cork-surface{gap:16px}
+ .studio-name{font-size:17.5dvh}
+}
+@media(max-width:1049px),(max-height:689px){
+ .board .cork-surface{padding:24px 20px 32px;overflow:auto}
+ .intro-layout{grid-template-columns:1fr;flex:none;gap:24px}
+ .name-print{min-height:550px;max-height:none;height:auto}
+ .name-art{height:clamp(220px,39vh,400px);flex:none}
+ .studio-name{font-size:clamp(92px,16vh,210px)}
+ .personal-collage{gap:20px;padding:0 4px}
+ .personal-collage .portrait-polaroid{max-width:260px}
+ .personal-memories .film-window{aspect-ratio:1.3}
+ #intro .sticker-collage{display:flex;gap:8px;position:relative;inset:auto;justify-content:center;padding:0}
+ #intro .fixed-sticker{position:static;width:clamp(24px,6vw,48px)}
+ #intro .board-reset,.people-toggle{position:relative!important;inset:auto!important}
+ .people-toggle{align-self:flex-start}
+ .studio-projects{grid-template-columns:repeat(2,minmax(0,1fr));flex:none;gap:24px}
+ .studio-projects .project-note{max-width:340px;justify-self:center}
+ .studio-board-heading{align-items:flex-start;flex-direction:column;gap:8px}
+ .studio-board-heading p{max-width:none}
+ .process-strip{grid-template-columns:repeat(2,1fr);transform:none}
+ .process-label{grid-column:1/-1}
+ .studio-experiments{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;flex:none}
+ .studio-experiments .experiment-art{aspect-ratio:1.6;flex:none}
+}
+@media(max-width:520px){
+ .board{height:87dvh!important}
+ .board .cork-surface{padding:18px 12px 24px;gap:20px}
+ .name-print{min-height:0;gap:11px;padding:13px 11px 16px;--r:0deg!important}
+ .print-top{font-size:9px;gap:8px;padding-bottom:8px}
+ .name-art{height:clamp(178px,31dvh,265px)}
+ .studio-name{font-size:clamp(70px,12dvh,118px)}
+ .hero-role{font-size:19px;max-width:none}
+ .hero-proof{gap:7px;padding-top:9px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .hero-proof strong{font-size:11px;line-height:1.13}.hero-proof span{font-size:9px}
+ .hero-proof a{padding-right:5px}
+ .personal-collage{gap:15px 12px;padding:0 3px}
+ .personal-intro{padding:12px 8px;font-size:12px}
+ .personal-collage .contact-links{gap:8px 12px;font-size:12px}
+ .personal-memories{gap:7px}
+ .personal-memories .mini-polaroid{padding:4px}
+ .personal-memories .handwritten{font-size:14px}
+ .personal-memories .photo-credit{font-size:7px}
+ .studio-projects{grid-template-columns:1fr;gap:25px;max-width:295px;width:100%;align-self:center}
+ .studio-projects .project-note{max-width:255px}
+ .studio-experiments{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px;padding:8px 0}
+ .studio-experiments .experiment-link h3{font-size:17px}
+ .studio-experiments .experiment-link p{font-size:11px}
+ .studio-board-heading h2{font-size:clamp(39px,10vw,54px)}
+ .studio-board-heading p{font-size:13px}
+ .studio-nav button{padding:7px 10px;font-size:12px}
+ .experiment-footer{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){.name-letter,.paper-item,.pushpin,.pin-model{transition:none!important;animation:none!important}.name-letter:hover{transform:none}}
+/* Old scene rules positioned individual notes with percentages. In this new
+   three-board composition every note has a stable grid position instead. */
+#intro [data-pin],#work [data-pin],#play [data-pin]{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important}
+#intro #about,#intro #cv,#intro #music-note,#intro #bath-note,#intro #london-note,#intro #editing{width:100%!important;max-width:none!important;margin:0!important}
+#intro .name-print{min-height:0}
+#intro #editing{justify-content:flex-start}
+.name-art .studio-name{line-height:.78;font-size:var(--name-size,160px)}
+.studio-name .name-row{line-height:.78;max-width:100%;min-width:0}
+.studio-name .letter-group{margin:0;line-height:.78}
+@media(min-width:1050px) and (min-height:690px){
+ .intro-layout{grid-template-rows:minmax(0,1fr);align-items:stretch;flex:1;height:100%}
+ .name-print{height:100%;min-height:0}
+ .name-art{min-height:0;flex:1 1 0}
+ .personal-collage{min-height:0;align-content:center;gap:clamp(12px,1.4vw,20px)}
+ .personal-collage .portrait-polaroid .film-window{aspect-ratio:1.05}
+ .personal-memories .film-window{aspect-ratio:1.5}
+ #intro .sticker-collage{z-index:2}
+}
+@media(max-width:1049px),(max-height:689px){
+ .name-print{min-height:0}
+}
+@media(min-width:701px) and (prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s;animation-timing-function:ease-out}
+}
