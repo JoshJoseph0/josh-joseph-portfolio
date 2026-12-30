@@ -1,0 +1,249 @@
+'use strict';
+(()=>{
+ const root=document.documentElement,hero=document.querySelector('#intro'),name=hero?.querySelector('.massive-name'),canvas=hero?.querySelector('.name-debris'),button=hero?.querySelector('.rebuild-button'),status=hero?.querySelector('.repair-status');
+ if(!hero||!name||!canvas||!button)return;
+ const context=canvas.getContext('2d',{alpha:true}),reduced=matchMedia('(prefers-reduced-motion:reduce)');
+ if(!context)return;
+ const ctx=context,mask=document.createElement('canvas'),mctx=mask.getContext('2d',{willReadFrequently:true});
+ const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t),easeOut=t=>1-Math.pow(1-t,3);
+ let W=0,H=0,dpr=1,tiles=[],groups=[],workers=[],jobs=[],frame=0,state='intact',progress=0,explosionStart=0,buildElapsed=0,buildLast=0,buildDuration=0,ready=false,floor=0,shadow,world={clock:0},lastReport=-1,seed=147,resetTimer=0;
+ const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ const motionOff=()=>reduced.matches;
+ const setState=s=>{state=s;hero.dataset.repairState=s;};
+ setState('intact');canvas.hidden=true;
+ function line(points,color,size){ctx.strokeStyle=color;ctx.lineWidth=size;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();}
+ function foot(cycle,strength){
+  const t=((cycle%1)+1)%1;
+  if(t<.62)return {offset:(5-10*t/.62)*strength,lift:0};
+  const u=(t-.62)/.38,s=u*u*(3-2*u);return {offset:(-5+10*s)*strength,lift:Math.sin(Math.PI*u)*2.5*strength};
+ }
+ function person(p,q){
+  const sit=p.sitBlend||0,easeSit=sit*sit*(3-2*sit),strength=reduced.matches||root.dataset.reducedMotion==='true'?0:p.gait,dx=Math.cos(q.angle),dy=Math.sin(q.angle),breath=motionOff()?0:Math.sin(world.clock*1.7+p.id)*.18*easeSit,bob=(1-Math.cos(q.cycle*Math.PI*4))*.23*strength-15*easeSit+breath;
+  const a=foot(q.cycle,strength),b=foot(q.cycle+.5,strength),shoulder=2.5+Math.abs(dy)*.9;
+  ctx.save();ctx.translate(q.x,q.y);ctx.scale(p.scale,p.scale);
+  ctx.fillStyle=shadow;ctx.beginPath();ctx.ellipse(-3,1,15,3.5,0,0,Math.PI*2);ctx.fill();
+  const feet=[{hip:-1.7,x:-1.7+a.offset*dx,y:a.offset*dy-a.lift,step:a},{hip:1.7,x:1.7+b.offset*dx,y:b.offset*dy-b.lift,step:b}].sort((a,b)=>a.y-b.y);
+  for(const f of feet){const side=f.hip<0?-1:1,blend=(a,b)=>a+(b-a)*easeSit,fx=blend(f.x,-side*3.5),fy=blend(f.y,1),kx=blend((f.hip+f.x)*.5+dx*.7,side*8),ky=blend((-16+f.y)*.5-f.step.lift*.2,-2.5);line([[f.hip,-16-bob],[kx,ky],[fx,fy]],p.pants,2.6);line([[fx,fy],[fx+blend(dx*2.1,side*2),fy+dy*.8*(1-easeSit)]],'#202721',1.8);}
+  const farSwing=-a.offset*.37,phone=p.phoneBlend;
+  const mix=(a,b,c)=>{const v=a+(b-a)*phone;return c===undefined?v:v+(c-v)*easeSit;};
+  const phoneY=-24-bob,phoneX=3.7;
+  const thumb=Math.sin(world.clock*9+p.id)*.35*phone;
+  line([[-shoulder,-27-bob],[mix(-shoulder-1+farSwing*dx,-4,-5),-22-bob],[mix(-shoulder-.2+farSwing*dx,phoneX-1,-7),mix(-17+farSwing*dy,phoneY+1,-2)]],p.shirt,2.2);
+  line([[mix(-shoulder-.2+farSwing*dx,phoneX-1,-7),mix(-17+farSwing*dy,phoneY+1,-2)],[mix(-shoulder+farSwing*dx,phoneX-.3,-8),mix(-15.7+farSwing*dy,phoneY+.7,-1)]],p.skin,1.5);
+  const lean=dx*p.actualSpeed*.008+easeSit*(.8+(motionOff()?0:Math.sin(world.clock*.65+p.id)*.35));
+  ctx.fillStyle=p.shirt;ctx.beginPath();ctx.moveTo(-shoulder+lean,-28-bob);ctx.quadraticCurveTo(lean,-30-bob,shoulder+lean,-28-bob);ctx.lineTo(3,-17-bob);ctx.quadraticCurveTo(0,-15.5-bob,-3,-17-bob);ctx.closePath();ctx.fill();
+  line([[2+lean,-26-bob],[2.7,-19-bob]],'#18251b16',.8);
+  const wave=phone<.1&&easeSit<.1&&!reduced.matches&&root.dataset.reducedMotion!=='true'&&p.waveUntil>world.clock,nearSwing=-b.offset*.37;
+  if(wave){const t=world.clock*10+p.id;line([[shoulder,-27-bob],[shoulder+4,-30-bob],[shoulder+5+Math.sin(t)*1.2,-35-bob]],p.shirt,2.2);line([[shoulder+5+Math.sin(t)*1.2,-35-bob],[shoulder+5.4+Math.sin(t)*1.2,-36.3-bob]],p.skin,1.7);}
+  else{line([[shoulder,-27-bob],[mix(shoulder+1+nearSwing*dx,6,5),-22-bob],[mix(shoulder+.2+nearSwing*dx,phoneX+1,7),mix(-17+nearSwing*dy,phoneY+1,-2)]],p.shirt,2.3);line([[mix(shoulder+.2+nearSwing*dx,phoneX+1,7),mix(-17+nearSwing*dy,phoneY+1,-2)],[mix(shoulder+nearSwing*dx,phoneX+.5,8),mix(-15.6+nearSwing*dy,phoneY+thumb,-1)]],p.skin,1.6);}
+  if(phone>.02){line([[phoneX+1,phoneY+1],[phoneX+.4,phoneY+thumb]],p.skin,1.1*phone);}
+  line([[lean,-31-bob],[lean,-28.5-bob]],p.skin,1.9);
+  ctx.fillStyle=p.skin;ctx.beginPath();ctx.ellipse(lean+dx*.45+phone*.9,-33-bob+phone*.8,2.1,2.7,dx*.1,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#252a24';ctx.beginPath();ctx.ellipse(lean-dx*.25+phone*.7,-34.3-bob+phone*.5,2.2,dy<0?2.45:1.85,0,0,Math.PI*2);ctx.fill();
+  if(p.hair===3){ctx.beginPath();ctx.ellipse(lean-dx*2,-33-bob,1.1,1.7,0,0,Math.PI*2);ctx.fill();}
+  ctx.restore();
+ }
+ // Rasterise the actual local display font at exactly the DOM letter positions.
+ // Fragmentation uses alpha-masked image tiles, not generic unrelated particles.
+ function sample(){
+  if(reduced.matches)return false;
+  const rect=hero.getBoundingClientRect();W=Math.max(1,Math.round(rect.width));H=Math.max(1,Math.round(rect.height));dpr=Math.min(devicePixelRatio||1,innerWidth<701?1.4:1.8);
+  canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  mask.width=W;mask.height=H;mctx.clearRect(0,0,W,H);
+  const previousX=hero.style.getPropertyValue('--squash-x'),previousY=hero.style.getPropertyValue('--squash-y'),previousState=hero.dataset.repairState,wasSquash=hero.classList.contains('is-squashing');
+  hero.dataset.repairState='intact';hero.classList.remove('is-squashing');hero.style.setProperty('--squash-x','1');hero.style.setProperty('--squash-y','1');
+  const st=getComputedStyle(name),size=parseFloat(st.fontSize),fontFamily=st.fontFamily;
+  mctx.font=`700 ${size}px ${fontFamily}`;mctx.textBaseline='alphabetic';mctx.fillStyle=getComputedStyle(name).color;
+  floor=0;let minY=H,maxY=0;
+  for(const letter of name.querySelectorAll('.letter')){
+   const face=letter.querySelector('.letter-face'),r=letter.getBoundingClientRect(),s=getComputedStyle(face),char=face.textContent;
+   const x=r.left-rect.left,y=r.top-rect.top,line=parseFloat(s.lineHeight)||r.height;
+   const metrics=mctx.measureText(char),asc=metrics.fontBoundingBoxAscent||size*.93,desc=metrics.fontBoundingBoxDescent||size*.07;
+   const baseline=y+(line-asc-desc)/2+asc;
+   const stretch=innerWidth<=500?1.44:1,origin=y+r.height*.87;
+   mctx.save();mctx.translate(0,origin);mctx.scale(1,stretch);mctx.translate(0,-origin);mctx.fillText(char,x,baseline);mctx.restore();
+   minY=Math.min(minY,y);maxY=Math.max(maxY,r.bottom-rect.top);
+  }
+  floor=Math.min(H-12,maxY);hero.dataset.repairState=previousState||state;hero.style.setProperty('--squash-x',previousX||'1');hero.style.setProperty('--squash-y',previousY||'1');hero.classList.toggle('is-squashing',wasSquash);
+  // Sample grid tracks viewport area. Alpha in each tile gives curved outer edges.
+  const data=mctx.getImageData(0,0,W,H).data;
+  const step=innerWidth<701?Math.max(12,Math.round(Math.min(W/35,H/34))):Math.max(18,Math.round(Math.min(W/51,H/33)));
+  const bucket=step*4,groupMap=new Map();tiles=[];groups=[];seed=147;
+  for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){
+   const tw=Math.min(step,W-x),th=Math.min(step,H-y);let ink=0;
+   for(let yy=y;yy<y+th;yy+=2){for(let xx=x;xx<x+tw;xx+=2){if(data[(yy*W+xx)*4+3]>35){ink++;if(ink>=2)break}}if(ink>=2)break}
+   if(!ink)continue;
+   const key=`${Math.floor(x/bucket)}:${Math.floor(y/bucket)}`;
+   if(!groupMap.has(key))groupMap.set(key,{key,tiles:[],tx:0,ty:0});
+   const g=groupMap.get(key),tile={x,y,w:tw,h:th,cx:x+tw/2,cy:y+th/2,g,angle:(random()-.5)*5,spin:(random()-.5)*3,arc:.22+random()*.46,scatterX:(random()-.5)*step*.8,scatterY:(random()-.5)*step*.85};
+   g.tiles.push(tile);g.tx+=tile.cx;g.ty+=tile.cy;tiles.push(tile);
+  }
+  groups=[...groupMap.values()];groups.forEach(g=>{g.tx/=g.tiles.length;g.ty/=g.tiles.length});
+  // Actual debris piles from adjoining chunks are spaced along the floor;
+  // each little worker later collects its own group of fragments.
+  groups.sort((a,b)=>a.tx-b.tx||a.ty-b.ty);
+  const cols=Math.max(7,Math.floor((W-58)/(innerWidth<701?37:61))),rows=Math.ceil(groups.length/cols);
+  groups.forEach((g,i)=>{
+   const col=i%cols,row=Math.floor(i/cols);
+   g.px=clamp(26+(col+.5+(row%2?.22:-.18))*(W-58)/cols+(random()-.5)*(W-58)/cols*.92,16,W-20);
+   g.py=clamp(H*.72+(row+.5)*(H*.23)/Math.max(1,rows)+(random()-.5)*H*.075,H*.68,H*.96);
+   for(const t of g.tiles){
+    t.sx=W/2+(t.cx-W/2)*1.06;t.sy=floor+(t.cy-floor)*.145;
+    t.lx=clamp(g.px+(t.cx-g.tx)*.36+t.scatterX,10,W-10);t.ly=clamp(g.py+(t.cy-g.ty)*.32+t.scatterY,10,H-10);
+   }
+  });
+  hero.dataset.particleCount=String(tiles.length);hero.dataset.groupCount=String(groups.length);
+  return tiles.length>0;
+ }
+ function tileAt(t,x,y,scale,angle=0){
+  if(x<-40||y<-40||x>W+40||y>H+40)return;
+  ctx.save();ctx.translate(x,y);if(angle)ctx.rotate(angle);ctx.scale(scale,scale);
+  ctx.drawImage(mask,t.x,t.y,t.w,t.h,-t.w/2,-t.h/2,t.w,t.h);ctx.restore();
+ }
+ function clear(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);}
+ function paintRubble(t=1){
+  clear();
+  const done=t>=1;
+  for(const piece of tiles){
+   if(done){tileAt(piece,piece.lx,piece.ly,.53,piece.angle);continue}
+   const x=mix(piece.sx,piece.lx,easeOut(t)),bounce=t>.81?Math.sin((t-.81)/.19*Math.PI)*H*.025:0;
+   const y=mix(piece.sy,piece.ly,t)-Math.sin(t*Math.PI)*H*piece.arc-bounce;
+   tileAt(piece,x,y,mix(1,.53,ease(t)),piece.angle*t+Math.sin(t*Math.PI)*piece.spin);
+  }
+  // A few bold motion streaks illustrate the impact; no strobe/flash.
+  if(t<.58){
+   ctx.save();ctx.globalAlpha=(1-t/.58)*.8;ctx.strokeStyle='#fff0cc';ctx.lineWidth=3.5;ctx.lineCap='round';
+   const radial=25+160*t;
+   for(let i=0;i<11;i++){const a=Math.PI*(i/10+1),x=W/2+Math.cos(a)*radial,y=floor+Math.sin(a)*radial;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*25*(1-t),y+Math.sin(a)*25*(1-t));ctx.stroke()}
+   ctx.restore();
+  }
+ }
+ function rebuildButton(){
+  const visible=state==='shattered'&&progress<.035&&!reduced.matches;
+  button.hidden=!visible;
+  if(visible)canvas.hidden=false;
+ }
+ function fracture(){
+  if(!ready||state!=='intact'||reduced.matches)return;
+  if(!tiles.length&&!sample())return;
+  clearTimeout(resetTimer);canvas.classList.remove('is-finishing');canvas.style.opacity='1';hero.classList.remove('name-just-restored');setState('shattered');hero.classList.remove('is-squashing');hero.style.setProperty('--squash-x','1');hero.style.setProperty('--squash-y','1');canvas.hidden=false;explosionStart=performance.now();
+  hero.dataset.rebuildProgress='0';hero.dataset.crewCount='0';rebuildButton();requestDraw();
+ }
+ // Work orders: reuse the original little people's appearance and articulated
+ // walking cycle. Each crew member travels to a genuine cluster of rubble,
+ // crouches, carries that bundle and places its tiles at the original coordinates.
+ function prepareJobs(){
+  seed=891;workers=[];jobs=[];lastReport=-1;
+  const count=Math.min(groups.length,innerWidth<701?14:28);
+  // Start the reconstruction at the base of the letters, stacking upward.
+  const work=[...groups].sort((a,b)=>b.ty-a.ty||a.tx-b.tx);
+  for(let i=0;i<count;i++){
+   workers.push({id:i,x:22+(W-52)*(i+.5)/count,y:H+25+(i%3)*8,scale:(W<701?.88:1.12)+random()*.18,shirt:['#242e2a','#d36137','#9ca982','#e5dfce','#71864f','#25302f'][i%6],skin:['#bc8d70','#e2b694','#946b53'][i%3],pants:i%5===0?'#414638':'#252b28',hair:i%4,queue:[],clock:i*.032,gait:0,phoneBlend:0,sitBlend:0,actualSpeed:0,waveUntil:0});
+  }
+  for(let i=0;i<work.length;i++){
+   const g=work[i],worker=workers[i%count],prior=worker.queue.at(-1);
+   const from=prior?prior.dest:{x:worker.x,y:worker.y},pick={x:g.px-4,y:clamp(g.py+22,36,H+5)},dest={x:g.tx-4,y:clamp(g.ty+24,35,H-6)};
+   const go=clamp(Math.hypot(from.x-pick.x,from.y-pick.y)/Math.max(400,W*.78),.32,.68),carry=clamp(Math.hypot(dest.x-pick.x,dest.y-pick.y)/Math.max(390,W*.76),.4,.82);
+   const start=worker.clock,pickAt=start+go,liftAt=pickAt+.18,placeAt=liftAt+carry,end=placeAt+.29;
+   const job={g,worker,from,pick,dest,start,pickAt,liftAt,placeAt,end};worker.queue.push(job);worker.clock=end+.055;jobs.push(job);g.job=job;
+  }
+  buildDuration=Math.max(...jobs.map(j=>j.end),1)+.92;
+  hero.dataset.crewCount=String(count);hero.dataset.rebuildDuration=buildDuration.toFixed(2);
+ }
+ function workerPoint(j,t){
+  if(t<j.start)return{x:j.from.x,y:j.from.y,gait:0,phone:0,sit:0,angle:0};
+  if(t<j.pickAt){const f=ease(clamp((t-j.start)/(j.pickAt-j.start)));return{x:mix(j.from.x,j.pick.x,f),y:mix(j.from.y,j.pick.y,f),gait:1,phone:0,sit:0,angle:Math.atan2(j.pick.y-j.from.y,j.pick.x-j.from.x)};}
+  if(t<j.liftAt){const f=clamp((t-j.pickAt)/(j.liftAt-j.pickAt));return{x:j.pick.x,y:j.pick.y,gait:0,phone:f,sit:Math.sin(f*Math.PI)*.4,angle:0};}
+  if(t<j.placeAt){const f=easeOut(clamp((t-j.liftAt)/(j.placeAt-j.liftAt)));return{x:mix(j.pick.x,j.dest.x,f),y:mix(j.pick.y,j.dest.y,f),gait:.9,phone:1,sit:0,angle:Math.atan2(j.dest.y-j.pick.y,j.dest.x-j.pick.x)};}
+  const tPlace=clamp((t-j.placeAt)/(j.end-j.placeAt));return{x:j.dest.x,y:j.dest.y,gait:0,phone:1-tPlace,sit:.2*Math.sin(tPlace*Math.PI),angle:0};
+ }
+ function pileAt(piece,t){
+  const j=piece.g.job;if(!j||t<j.pickAt){tileAt(piece,piece.lx,piece.ly,.53,piece.angle);return;}
+  if(t>=j.end){tileAt(piece,piece.cx,piece.cy,1,0);return;}
+  const point=workerPoint(j,t),sc=j.worker.scale,bx=point.x+4*sc+(piece.cx-piece.g.tx)*.16,by=point.y-24*sc+(piece.cy-piece.g.ty)*.16;
+  if(t<j.liftAt){
+   const k=easeOut(clamp((t-j.pickAt)/(j.liftAt-j.pickAt)));
+   tileAt(piece,mix(piece.lx,bx,k),mix(piece.ly,by,k),mix(.53,.34,k),mix(piece.angle,0,k));return;
+  }
+  if(t<j.placeAt){tileAt(piece,bx,by,.34,0);return;}
+  const k=easeOut(clamp((t-j.placeAt)/(j.end-j.placeAt)));
+  tileAt(piece,mix(bx,piece.cx,k),mix(by,piece.cy,k),mix(.34,1,k),0);
+ }
+ function paintWorker(worker,t){
+  const j=worker.queue.find(j=>t<j.end),last=worker.queue.at(-1);let p;
+  if(j)p=workerPoint(j,t);
+  else if(last){
+   const pause=Math.min(.20,Math.max(0,t-last.end));
+   if(pause<.20)worker.waveUntil=t+.04;else worker.waveUntil=0;
+   const f=clamp((t-last.end-.20)/.65),tx=last.dest.x+(last.dest.x<W/2?-100:100),ty=H+45;
+   p={x:mix(last.dest.x,tx,ease(f)),y:mix(last.dest.y,ty,ease(f)),gait:f>0&&f<1?1:0,phone:0,sit:0,angle:Math.atan2(ty-last.dest.y,tx-last.dest.x)};
+   if(f>=1)return;
+  }else return;
+  worker.gait=p.gait;worker.phoneBlend=p.phone;worker.sitBlend=p.sit;worker.actualSpeed=p.gait*25;
+  // Precisely the old body palette and jointed walk, with lifted arms for carrying.
+  person(worker,{x:p.x,y:p.y,angle:p.angle,cycle:t*(p.gait>0?3.3:1.7)+worker.id*.17});
+ }
+ function paintBuild(t){
+  clear();world.clock=t;
+  shadow=ctx.createRadialGradient(-3,1,0,-3,1,15);shadow.addColorStop(0,'#40372b33');shadow.addColorStop(1,'#40372b00');
+  // Render stationary and placed pieces first, people on top, then the actual
+  // lifted bundles in front of their hands. Every pixel tile belongs to the name.
+  for(const piece of tiles){const j=piece.g.job;if(!j||t<j.pickAt||t>=j.end)pileAt(piece,t)}
+  for(const worker of workers)paintWorker(worker,t);
+  for(const piece of tiles){const j=piece.g.job;if(j&&t>=j.pickAt&&t<j.end)pileAt(piece,t)}
+  // A tiny paper-dust puff marks each successful placement.
+  for(const j of jobs){const a=(t-j.end)/.18;if(a>=0&&a<1){ctx.save();ctx.globalAlpha=(1-a)*.65;ctx.fillStyle='#ffe9b0';for(let k=0;k<3;k++){const angle=k*Math.PI*2/3;ctx.beginPath();ctx.arc(j.g.tx+Math.cos(angle)*(8+14*a),j.g.ty+Math.sin(angle)*(8+14*a),1.7*(1-a)+.7,0,Math.PI*2);ctx.fill()}ctx.restore()}}
+  const completed=jobs.filter(j=>t>=j.end).reduce((n,j)=>n+j.g.tiles.length,0),percent=Math.floor(completed/Math.max(1,tiles.length)*100);
+  hero.dataset.rebuildProgress=String(percent);
+  const report=Math.floor(percent/5);
+  if(report!==lastReport){status.textContent=percent>=100?'FRAGMENTS RESTORED!':`REBUILDING… ${percent}%`;lastReport=report;}
+ }
+ function finish(){
+  paintBuild(buildDuration);setState('intact');hero.dataset.crewCount='0';hero.dataset.rebuildProgress='100';
+  hero.style.setProperty('--squash-x','1');hero.style.setProperty('--squash-y','1');hero.classList.remove('is-squashing');
+  clearTimeout(resetTimer);canvas.classList.add('is-finishing');hero.classList.add('name-just-restored');requestAnimationFrame(()=>{if(state==='intact')canvas.style.opacity='0';});resetTimer=setTimeout(()=>{if(state==='intact'){canvas.hidden=true;canvas.classList.remove('is-finishing');canvas.style.opacity='1';hero.classList.remove('name-just-restored');}},420);status.hidden=true;button.hidden=true;explosionStart=0;buildElapsed=0;buildLast=0;
+ }
+ function draw(now){
+  frame=0;
+  if(reduced.matches||document.hidden)return;
+  // Away from the hero, freeze the repair timeline and avoid wasted rAF work.
+  if(progress>.57){buildLast=0;return;}
+  if(state==='shattered'){
+   const t=explosionStart?clamp((now-explosionStart)/980):1;
+   paintRubble(t);if(t<1)requestDraw();else explosionStart=0;
+  }else if(state==='building'){
+   if(!buildLast)buildLast=now;buildElapsed+=Math.min(.05,(now-buildLast)/1000);buildLast=now;
+   paintBuild(buildElapsed);
+   if(buildElapsed>=buildDuration)finish();else requestDraw();
+  }
+ }
+ function requestDraw(){if(!frame)frame=requestAnimationFrame(draw);}
+ function onScroll(p){
+  progress=clamp(p);
+  if(reduced.matches)return;
+  if(!ready)return;
+  if(state==='intact'){
+   const t=clamp(progress/.31);
+   const s=ease(t);
+   hero.style.setProperty('--squash-y',String(mix(1,.145,s)));hero.style.setProperty('--squash-x',String(mix(1,1.06,s)));hero.classList.toggle('is-squashing',progress>.008);
+   if(progress>=.31)fracture();
+  }else if(state==='shattered'){rebuildButton();if(progress<=.57){canvas.hidden=false;requestDraw();}}
+  else if(state==='building'){if(progress<=.57)requestDraw();else buildLast=0;}
+ }
+ function build(){
+  if(state!=='shattered'||progress>.035||reduced.matches)return;
+  if(!tiles.length&&!sample())return;
+  clearTimeout(resetTimer);canvas.classList.remove('is-finishing');canvas.style.opacity='1';explosionStart=0;clear();paintRubble(1);prepareJobs();button.hidden=true;status.hidden=false;status.textContent='REBUILDING… 0%';setState('building');buildElapsed=0;buildLast=0;lastReport=-1;hero.dataset.rebuildProgress='0';requestDraw();
+ }
+ button.addEventListener('click',build);
+ addEventListener('visibilitychange',()=>{if(document.hidden){if(frame)cancelAnimationFrame(frame);frame=0;buildLast=0;}else requestDraw()});
+ let resizeTimer=0;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{
+  if(!ready||reduced.matches)return;
+  const wasBuilding=state==='building';if(!sample())return;
+  if(wasBuilding){prepareJobs();buildElapsed=0;buildLast=0;lastReport=-1;requestDraw();}
+  else if(state==='shattered'){explosionStart=0;requestDraw();}
+ },120)},{passive:true});
+ reduced.addEventListener('change',()=>{if(reduced.matches){if(frame)cancelAnimationFrame(frame);frame=0;setState('intact');canvas.hidden=true;button.hidden=true;status.hidden=true;hero.classList.remove('is-squashing');hero.style.setProperty('--squash-x','1');hero.style.setProperty('--squash-y','1');}else{ready=sample();onScroll(Number(document.querySelector('.studio-stage').dataset.workProgress||0));}});
+ window.NameRepair={scroll:onScroll};
+ document.fonts.ready.then(()=>{ready=sample();onScroll(Number(document.querySelector('.studio-stage').dataset.workProgress||0));});
+})();

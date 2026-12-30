@@ -1,0 +1,51 @@
+/* Choreographed type demolition and a user-triggered tiny repair crew. */
+.name-scene{--name-base:.079em;--squash-x:1;--squash-y:1}
+@media(max-width:500px){.name-scene{--name-base:.29em}}
+.name-scene[data-repair-state="intact"] .massive-name{
+ transform:translateY(var(--name-base)) scale(var(--squash-x),var(--squash-y));
+ transform-origin:50% 94%;
+ transition:none;
+}
+.name-scene.is-squashing .letter-sketch{opacity:0!important}
+.name-scene.is-squashing .letter-face{transform:none!important;transition:none!important}
+@media(max-width:500px){.name-scene.is-squashing .letter-face{transform:scaleY(1.44)!important}}
+.name-scene[data-repair-state="shattered"] .massive-name,
+.name-scene[data-repair-state="building"] .massive-name{opacity:0;pointer-events:none}
+.name-scene[data-repair-state="shattered"] .letter-sketch,.name-scene[data-repair-state="building"] .letter-sketch{opacity:0!important}
+.name-debris{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:1}
+.name-debris[hidden]{display:none}
+.rebuild-button{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%) rotate(-2deg);z-index:5;display:flex;flex-direction:column;gap:7px;min-width:min(78vw,365px);background:#f9e88f;color:#161612;border:3px solid #161612;padding:clamp(17px,2.2vw,32px) clamp(20px,3vw,42px);box-shadow:6px 7px 0 #161612;cursor:pointer;white-space:nowrap;transition:transform .2s cubic-bezier(.16,1.4,.3,1),box-shadow .2s}
+.rebuild-button[hidden]{display:none}
+.rebuild-button>span{font:700 clamp(38px,6.3vw,89px)/.95 Studio,Impact,sans-serif;letter-spacing:.02em}
+.rebuild-button small{font:400 clamp(15px,1.5vw,23px)/1.1 Hand,Space,sans-serif}
+.rebuild-button:hover{transform:translate(-50%,-50%) rotate(0deg) scale(1.025);box-shadow:8px 10px 0 #161612}
+.rebuild-button:active{transform:translate(calc(-50% + 5px),calc(-50% + 6px)) rotate(0deg);box-shadow:1px 1px 0 #161612}
+.repair-status{position:absolute;left:50%;bottom:22px;transform:translateX(-50%) rotate(-1deg);font:400 19px/1 Hand,Space,sans-serif;background:#fff4d9;color:#161612;padding:8px 13px;z-index:4;box-shadow:2px 3px 0 #161612;pointer-events:none;white-space:nowrap}
+.repair-status[hidden]{display:none}
+@media(max-width:500px){.rebuild-button{min-width:0;width:80%;top:39%;padding:15px 9px}.rebuild-button>span{font-size:10.9vw}.repair-status{font-size:15px;bottom:19px}}
+/* Old wooden pull, visually swaying inside the stable native range. 56px
+   is both the native thumb height and the handle visual travel geometry. */
+.swaying-rope{position:absolute;inset:0;pointer-events:none;transform-origin:50% -80px}
+.swaying-rope .continuous-rope{height:calc(80px + 5px + (100% - 56px)*var(--p))}
+.old-pull{position:absolute;left:calc(50% - 20px);top:calc((100% - 56px)*var(--p));width:40px;height:56px;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.old-pull .rope-knot{width:13px;height:10px;flex:none;margin-top:0}
+.old-pull .pull-handle{width:27px;height:48px;flex:none;margin-top:-2px;box-shadow:2px 4px 6px #45281c60,inset 0 1px 3px #fff9,inset 1px 0 1px #e2b87d;background:linear-gradient(90deg,#815029,#d0a06b 27%,#e5bb85 44%,#b47742 74%,#70411d),repeating-linear-gradient(90deg,#bf8759 0px,#d6a875 3px,#ac7645 4px);background-blend-mode:multiply}
+#rope-range::-webkit-slider-thumb{height:56px;width:34px;background:transparent;border:0;box-shadow:none}
+#rope-range::-moz-range-thumb{height:56px;width:34px;background:transparent;border:0;box-shadow:none}
+#rope-range:focus-visible::-webkit-slider-thumb{outline:2px solid #fff;outline-offset:2px}
+#rope-range:focus-visible::-moz-range-thumb{outline:2px solid #fff;outline-offset:2px}
+@keyframes old-rope-sway{0%,100%{transform:rotate(-.6deg)}50%{transform:rotate(.7deg)}}
+@media(prefers-reduced-motion:no-preference){
+ .swaying-rope{animation:old-rope-sway 4.8s ease-in-out infinite}
+ .rope-track:is(:hover,:focus-within,:active) .swaying-rope{animation-play-state:paused;transform:none}
+}
+@media(max-width:800px){.swaying-rope{transform-origin:50% -64px}.swaying-rope .continuous-rope{height:calc(64px + 5px + (100% - 56px)*var(--p))}}
+@media(max-width:500px){.old-pull .pull-handle{width:24px;height:48px}}
+@media(prefers-reduced-motion:reduce){.name-debris,.rebuild-button,.repair-status{display:none!important}.swaying-rope{animation:none!important}.name-scene .massive-name{opacity:1!important;pointer-events:auto}}
+.name-debris.is-finishing{transition:opacity 170ms ease}
+.name-scene.name-just-restored[data-repair-state="intact"]:not(.is-squashing) .massive-name{animation:repaired-pop 410ms cubic-bezier(.24,.76,.2,1) both}
+@keyframes repaired-pop{
+ 0%,100%{transform:translateY(var(--name-base)) scale(1)}
+ 35%{transform:translateY(var(--name-base)) scale(1.012,.976)}
+ 67%{transform:translateY(var(--name-base)) scale(.994,1.014)}
+}

@@ -32,7 +32,9 @@
   if(!cinematic)return;
   const y=Math.max(0,scrollY-main.offsetTop);
   const p=clamp(y/geometry.distance),q=clamp((y-geometry.start2)/geometry.distance);
-  stage.style.setProperty('--work-y',((p-1)*105).toFixed(4)+'%');
+  // Give the title its own squash and burst before the board descends.
+  const boardP=clamp((p-.30)/.70);
+  stage.style.setProperty('--work-y',((boardP-1)*105).toFixed(4)+'%');
   stage.style.setProperty('--play-y',((q-1)*105).toFixed(4)+'%');
   const chapter=q>=.985?'play':p>=.985?'work':'intro';
   stage.dataset.scene=chapter;stage.dataset.boardVisible=String(p>.015);
@@ -40,6 +42,7 @@
    const heading=scenes[chapter].querySelector('h1,h2');heading?.setAttribute('tabindex','-1');heading?.focus({preventScroll:true});
   }
   stage.dataset.workProgress=p.toFixed(3);stage.dataset.playProgress=q.toFixed(3);
+  window.NameRepair?.scroll(p);
   function state(el,disabled){
    // Do not cancel a pointer capture on the cord while the board moves.
    const protectedPull=activePull&&el.contains(activePull.button);
