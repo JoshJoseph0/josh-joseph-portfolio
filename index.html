@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A private test of three horizontally repeating corkboards.">
+<meta name="robots" content="noindex,nofollow">
+<title>Corkboard interaction test</title>
+<link rel="preload" as="image" href="assets/board.webp">
+<link rel="preload" as="image" href="assets/wall.webp">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#9f7b58}
+body{font-family:Arial,sans-serif}
+.wall{position:fixed;inset:0;background:#a68665 url(assets/wall.webp) center/100% 100% no-repeat;pointer-events:none}
+.boards{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;outline:none}
+.boards:active,.boards[data-dragging=true]{cursor:grabbing}
+.boards:focus-visible{outline:2px dashed #fff4cf;outline-offset:-5px}
+.slot{position:absolute;inset:0;display:grid;place-items:center;will-change:transform;pointer-events:none}
+.board{position:relative;width:91.8vw;height:86.6dvh;filter:drop-shadow(3px 10px 8px #3b211d70);display:grid;place-items:center;isolation:isolate}
+.board::before{content:"";position:absolute;inset:0;border:clamp(12px,1.45vw,26px) solid transparent;border-image:url(assets/board.webp) 26 fill stretch;z-index:-1}
+.board-number{font:700 clamp(64px,13vw,162px)/1 Arial,Helvetica,sans-serif;color:#291a10;letter-spacing:-.045em;text-shadow:0 1px 0 #ffda9e55}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(orientation:portrait){
+ .board{width:91.8vw;height:86.6dvh;filter:drop-shadow(2px 8px 5px #3b211d70)}
+ .board::before{background:none;border:clamp(12px,2.15vw,24px) solid transparent;border-image:url(assets/board.webp) 26 fill stretch}
+ .board-number{font-size:clamp(64px,25vw,145px)}
+}
+@media(prefers-reduced-motion:reduce){.slot{will-change:auto}}
+</style>
+</head>
+<body>
+<div class="wall" aria-hidden="true"></div>
+<main class="boards" id="boards" tabindex="0" role="region" aria-label="Three looping corkboards" aria-describedby="instructions">
+  <p class="sr-only" id="instructions">Drag horizontally or use the left and right arrow keys to move through boards one, two and three. The boards repeat in both directions.</p>
+  <div class="slot" aria-hidden="true"><div class="board"><span class="board-number">3</span></div></div>
+  <div class="slot" aria-hidden="true"><div class="board"><span class="board-number">1</span></div></div>
+  <div class="slot" aria-hidden="true"><div class="board"><span class="board-number">2</span></div></div>
+  <div class="slot" aria-hidden="true"><div class="board"><span class="board-number">3</span></div></div>
+  <div class="slot" aria-hidden="true"><div class="board"><span class="board-number">1</span></div></div>
+  <span class="sr-only" id="board-status" role="status" aria-live="polite">Board 1 of 3</span>
+</main>
+<script>
+'use strict';
+(() => {
+  const stage=document.getElementById('boards');
+  const slots=Array.from(stage.querySelectorAll('.slot'));
+  const status=document.getElementById('board-status');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const mod=(x,n)=>((x%n)+n)%n;
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  let position=0,target=0,velocity=0,step=innerWidth,raf=0,last=0,drag=null,wheelTimer=0,wheelState=null;
+  function draw(){
+    step=stage.clientWidth||innerWidth;
+    const center=Math.floor(position);
+    slots.forEach((slot,i)=>{
+      const logical=center+i-2;
+      const n=mod(logical,3)+1;
+      slot.style.transform=`translate3d(${((logical-position)*step).toFixed(3)}px,0,0)`;
+      const label=slot.querySelector('.board-number');if(label.textContent!==String(n))label.textContent=String(n);
+    });
+    stage.dataset.position=position.toFixed(4);
+    stage.dataset.board=String(mod(Math.round(position),3)+1);
+  }
+  function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}
+  function settled(){
+    // Rebase at rest, so the loop is mathematically infinite and never hits an end.
+    position=target=mod(Math.round(target),3);velocity=0;last=0;draw();
+    status.textContent=`Board ${position+1} of 3`;
+    stage.dataset.settled='true';
+  }
+  function animate(now){
+    raf=0;if(drag||wheelState)return;
+    const dt=Math.min(.035,last?(now-last)/1000:.0167);last=now;
+    velocity+=((target-position)*155-velocity*24)*dt;
+    position+=velocity*dt;draw();
+    if(Math.abs(target-position)<.0015&&Math.abs(velocity)<.014){settled();return;}
+    raf=requestAnimationFrame(animate);
+  }
+  function snap(where,initialVelocity=0){
+    stop();target=Math.round(where);velocity=clamp(initialVelocity,-7,7);stage.dataset.settled='false';
+    if(reduced.matches){position=target;settled();return;}
+    raf=requestAnimationFrame(animate);
+  }
+  function moveBy(n){snap((raf?target:Math.round(position))+n);}
+  function startDrag(e){
+    if(e.button!==0||drag)return;
+    e.preventDefault();clearTimeout(wheelTimer);wheelState=null;stop();velocity=0;
+    drag={id:e.pointerId,start:e.clientX,from:position,previousX:e.clientX,previousTime:performance.now(),speed:0};
+    stage.dataset.dragging='true';stage.dataset.settled='false';stage.setPointerCapture(e.pointerId);
+  }
+  function moveDrag(e){
+    if(!drag||e.pointerId!==drag.id)return;e.preventDefault();
+    const now=performance.now(),dt=Math.max(6,now-drag.previousTime),sample=-(e.clientX-drag.previousX)/step*1000/dt;
+    drag.speed=drag.speed*.58+sample*.42;drag.previousX=e.clientX;drag.previousTime=now;
+    position=drag.from-(e.clientX-drag.start)/step;draw();
+  }
+  function endDrag(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    const d=drag;drag=null;stage.dataset.dragging='false';try{stage.releasePointerCapture(e.pointerId)}catch{}
+    const elapsed=performance.now()-d.previousTime,speed=elapsed>100?0:d.speed;
+    const distance=position-d.from;
+    let destination=Math.round(position+clamp(speed*.14,-.65,.65));
+    // A small intentional flick should turn one board, while a tiny drag can cancel.
+    if(Math.abs(distance)>.14&&destination===Math.round(d.from))destination+=Math.sign(distance);
+    snap(destination,speed*.42);
+  }
+  stage.addEventListener('pointerdown',startDrag);
+  stage.addEventListener('pointermove',moveDrag,{passive:false});
+  stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);stage.addEventListener('lostpointercapture',endDrag);
+  stage.addEventListener('dragstart',e=>e.preventDefault());
+  addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();moveBy(1)}
+    else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();moveBy(-1)}
+  });
+  stage.addEventListener('wheel',e=>{
+    if(drag)return;e.preventDefault();
+    const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+    const pixels=delta*(e.deltaMode===1?24:e.deltaMode===2?step:1);
+    if(!wheelState){stop();wheelState={from:position};stage.dataset.settled='false';}
+    position+=pixels/step;draw();clearTimeout(wheelTimer);
+    wheelTimer=setTimeout(()=>{const d=position-wheelState.from;const from=wheelState.from;wheelState=null;let end=Math.round(position);if(Math.abs(d)>.14&&end===Math.round(from))end+=Math.sign(d);snap(end);},125);
+  },{passive:false});
+  addEventListener('resize',draw,{passive:true});
+  reduced.addEventListener('change',()=>{if(!drag&&!wheelState){stop();position=target=Math.round(position);settled()}});
+  settled();
+})();
+</script>
+</body>
+</html>
