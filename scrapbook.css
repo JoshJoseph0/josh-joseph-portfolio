@@ -1,0 +1,54 @@
+/* Original studio scrapbook; based on Josh's three references, not traced.
+   Ink, ripped paper, patterned washi and colourful die-cut illustrations. */
+:root{--scrap-ink:#29211e;--scrap-yellow:#fff064;--scrap-pink:#ff9ed1;--scrap-violet:#b6a1f6;--scrap-blue:#9de3f1;--scrap-citrus:#d8f28e}
+.board-label h2{background:var(--scrap-yellow);color:var(--scrap-ink);font-size:clamp(31px,3.3vw,48px);font-weight:400;box-shadow:2px 3px 0 #503e2b66;transform:rotate(-3deg);padding:6px 18px 9px;clip-path:polygon(0 2%,9% 0,16% 3%,32% 1%,50% 3%,64% 0,79% 2%,98% 1%,100% 92%,96% 97%,88% 94%,82% 100%,74% 96%,63% 99%,51% 96%,42% 100%,30% 95%,16% 99%,8% 96%,0 100%)}
+.board-label p{background:#eae5ff;color:#29211e;box-shadow:1px 2px 0 #523b3940}
+.project-note.note-1{--paper:#fff064}
+.project-note.note-2{--paper:#ffacd6}
+.project-note.note-3{--paper:#91deda}
+.project-note.note-4{--paper:#bdaaf7}
+.bio-note{--paper:#fff9d5!important}
+.contact-note{--paper:#e9f0f8!important}
+.editing-sticker{--paper:#d8f28e!important}
+.project-note .project-link{color:#28211d}
+.project-note .note-top .index{font-size:22px;font-weight:400}
+.project-note .launch{font-weight:900;font-size:22px}
+.project-note .project-link::after{content:"";position:absolute;bottom:7px;left:12px;width:20px;height:9px;border-bottom:2px solid #2c253c;transform:rotate(-9deg);border-radius:50%;pointer-events:none;opacity:.8}
+.project-note.note-3 .project-link::after{display:none}
+.project-note:after{background:linear-gradient(135deg,transparent 48%,#34271c1f 49%,#fff8 100%);width:19px;height:19px}
+.project-note .work-print{background:#fff9ea}
+.bio-note::after{content:"";position:absolute;left:-5px;top:-7px;width:62px;height:17px;background:repeating-linear-gradient(135deg,#ac91f3df 0 8px,#fce5a9e3 8px 12px,#ac91f3df 12px 17px);clip-path:polygon(0 0,100% 3%,95% 29%,100% 43%,95% 61%,100% 98%,0 100%,4% 77%,0 61%,4% 34%);transform:rotate(-14deg);pointer-events:none}
+.contact-note::after{content:"";position:absolute;right:-5px;top:2px;width:46px;height:15px;background:repeating-linear-gradient(110deg,#f58eafd9 0 6px,#fef1a9ce 6px 10px);transform:rotate(20deg);pointer-events:none}
+.memory-strip .mini-polaroid::after{top:1px;right:-3px;width:45px;height:15px;background:repeating-linear-gradient(130deg,#f3b048a0 0 7px,#ffd996c7 7px 12px);clip-path:polygon(0 0,100% 4%,96% 25%,100% 60%,96% 78%,100% 100%,0 100%,4% 79%,0 58%,4% 32%)}
+.memory-strip .bath-photo::after{background:repeating-linear-gradient(130deg,#9e8becb3 0 7px,#e2d8ffb9 7px 12px)}
+.memory-strip .london-photo::after{background:repeating-linear-gradient(130deg,#f890b5b3 0 7px,#ffe4edb9 7px 12px)}
+.fixed-sticker{overflow:visible;filter:drop-shadow(1px 3px 1px #4d1b1869)}
+.fixed-sticker>path,.fixed-sticker>circle,.fixed-sticker>rect,.fixed-sticker>ellipse,.fixed-sticker>g{filter:none}
+.experiment-polaroid.mint{--paper:#9de3f1}
+.experiment-polaroid.butter{--paper:#fff064}
+.experiment-polaroid.pink{--paper:#ffb4df}
+.experiment-polaroid:nth-child(4n){--paper:#c8bcff}
+.archive-ticket{--paper:#d8f28e!important}
+.archive-note{--paper:#fff4cd!important}
+.return-note{--paper:#ffacd6!important}
+.lab-stickers{display:flex;gap:8px;align-self:center;pointer-events:none}
+.lab-stickers .fixed-sticker{width:clamp(28px,4vw,48px)}
+@media(min-width:1000px){.experiment-scene .lab-stickers{position:absolute;right:23%;top:13px;z-index:0;transform:rotate(-4deg)}}
+@media(min-width:1100px) and (min-height:720px){.work-scene .fixed-sticker{width:clamp(39px,5.5vw,73px)}.work-scene .sticker-record{width:clamp(38px,4.5vw,63px)}}
+@media(max-width:800px){.lab-stickers{gap:10px}.work-scene .fixed-sticker{width:clamp(27px,5.4vw,45px)}.board-label h2{font-size:clamp(27px,5.2vw,39px)}}
+@media(max-width:500px){.lab-stickers{align-self:flex-start;margin:0 0 4px 5px}.lab-stickers .fixed-sticker{width:32px}.board-label h2{font-size:28px;padding:5px 10px 8px}.project-note .note-top .index{font-size:20px}}
+.scrap-doodles{position:absolute;bottom:7%;left:28%;width:29%;pointer-events:none;opacity:.7;transform:rotate(-5deg)}
+.scrap-doodles svg{display:block;width:100%;height:auto}
+@media(max-height:730px),(max-width:1000px){.scrap-doodles{display:none}}
+
+/* The boards are centred independently of the foreground cord. The rope is
+   no longer allocated a separate gutter; its shadow falls across the cork. */
+html.cinematic .board-scene,.board-scene{padding-inline:clamp(12px,2.2vw,34px)}
+.swaying-rope{filter:drop-shadow(5px 4px 3px #47251a72)}
+.old-pull .pull-handle{box-shadow:4px 6px 7px #38211772,inset 0 1px 3px #fff9,inset 1px 0 1px #e2b87d}
+.continuous-rope{box-shadow:3px 2px 3px #45291f55}
+@media(min-width:1100px) and (min-height:720px){html.cinematic .work-scene .board-reset{right:48px}.work-scene .sticker-flower{left:91%}}
+@media(min-width:801px){.experiment-scene .cork-surface{padding-right:clamp(42px,4.7vw,68px)}}
+@media(max-width:1099px){.work-scene .cork-surface{padding-right:clamp(42px,5vw,60px)}}
+@media(max-width:800px){html.cinematic .board-scene,.board-scene{padding-inline:10px}.cork-surface,.experiment-scene .cork-surface{padding-right:42px}}
+@media(max-width:500px){html.cinematic .board-scene,.board-scene{padding:9px 8px}.work-scene .cork-surface,.experiment-scene .cork-surface{padding-left:10px;padding-right:39px}.swaying-rope{filter:drop-shadow(3px 3px 2px #47251a66)}}

@@ -49,3 +49,14 @@
  35%{transform:translateY(var(--name-base)) scale(1.012,.976)}
  67%{transform:translateY(var(--name-base)) scale(.994,1.014)}
 }
+/* The sign has two actual timber feet. Keep it near the rubble, as if the crew
+   climbed in from outside the page and built a temporary roadside sign. */
+.rebuild-button{--sign-shift:-110vw;--sign-tilt:-7deg;--sign-thump:0px;top:auto;bottom:68px;left:50%;width:min(62vw,430px);min-width:0;transform:translateX(calc(-50% + var(--sign-shift))) translateY(var(--sign-thump)) rotate(var(--sign-tilt));transition:none;background:#ffeb47;padding:15px 18px 14px;border:3px solid #221f20;box-shadow:4px 5px 0 #291f20;isolation:isolate}
+.rebuild-button:before,.rebuild-button:after{content:"";position:absolute;z-index:-1;top:calc(100% - 1px);width:12px;height:63px;background:repeating-linear-gradient(92deg,#956436 0 3px,#c78e4f 3px 7px,#ad713b 7px 9px);border:2px solid #37281c;box-shadow:2px 2px 0 #30221a44;transform-origin:top}
+.rebuild-button:before{left:12%;transform:rotate(5deg)}.rebuild-button:after{right:12%;transform:rotate(-5deg)}
+.rebuild-button>span{font-size:clamp(38px,5.4vw,70px)}.rebuild-button small{font-size:clamp(16px,1.6vw,22px)}
+.rebuild-button:disabled{cursor:default;opacity:1}
+.rebuild-button[data-installed=true]:hover{transform:translateX(-50%) rotate(0deg) scale(1.025);box-shadow:6px 7px 0 #291f20;transition:transform .18s cubic-bezier(.16,1.4,.3,1)}
+.rebuild-button[data-installed=true]:active{transform:translateX(-50%) translateY(3px) rotate(-1deg);box-shadow:1px 1px 0 #291f20}
+.repair-status{bottom:auto;top:18px}
+@media(max-width:500px){.rebuild-button{width:70%;bottom:64px;padding:12px 8px 10px}.rebuild-button>span{font-size:10.2vw}.rebuild-button:before,.rebuild-button:after{height:59px;width:9px}.repair-status{top:15px;bottom:auto}}

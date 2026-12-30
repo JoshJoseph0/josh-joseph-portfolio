@@ -6,7 +6,7 @@
  if(!context)return;
  const ctx=context,mask=document.createElement('canvas'),mctx=mask.getContext('2d',{willReadFrequently:true});
  const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t),easeOut=t=>1-Math.pow(1-t,3);
- let W=0,H=0,dpr=1,tiles=[],groups=[],workers=[],jobs=[],frame=0,state='intact',progress=0,explosionStart=0,buildElapsed=0,buildLast=0,buildDuration=0,ready=false,floor=0,shadow,world={clock:0},lastReport=-1,seed=147,resetTimer=0;
+ let W=0,H=0,dpr=1,tiles=[],groups=[],workers=[],jobs=[],frame=0,state='intact',progress=0,explosionStart=0,buildElapsed=0,buildLast=0,buildDuration=0,ready=false,floor=0,shadow,world={clock:0},lastReport=-1,seed=147,resetTimer=0,signElapsed=0,signLast=0,signInstalled=false,signCrew=[];
  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const motionOff=()=>reduced.matches;
  const setState=s=>{state=s;hero.dataset.repairState=s;};
@@ -86,10 +86,13 @@
   groups.forEach((g,i)=>{
    const col=i%cols,row=Math.floor(i/cols);
    g.px=clamp(26+(col+.5+(row%2?.22:-.18))*(W-58)/cols+(random()-.5)*(W-58)/cols*.92,16,W-20);
-   g.py=clamp(H*.72+(row+.5)*(H*.23)/Math.max(1,rows)+(random()-.5)*H*.075,H*.68,H*.96);
+   // Floor is the viewport bottom, not the bottom edge of the glyphs.
+   // Spread actual chunks across the ground; irregular staggered layers build a shallow rubble bank.
+   const pileDepth=Math.min(65,H*.10);
+   g.py=H-11-(row%3)*(pileDepth/3)-(random()*9);
    for(const t of g.tiles){
     t.sx=W/2+(t.cx-W/2)*1.06;t.sy=floor+(t.cy-floor)*.145;
-    t.lx=clamp(g.px+(t.cx-g.tx)*.36+t.scatterX,10,W-10);t.ly=clamp(g.py+(t.cy-g.ty)*.32+t.scatterY,10,H-10);
+    t.lx=clamp(g.px+(t.cx-g.tx)*.36+t.scatterX,10,W-10);t.ly=clamp(g.py+(t.cy-g.ty)*.27+t.scatterY,H-Math.min(85,H*.13),H-t.h*.28-2);
    }
   });
   hero.dataset.particleCount=String(tiles.length);hero.dataset.groupCount=String(groups.length);
@@ -107,7 +110,7 @@
   for(const piece of tiles){
    if(done){tileAt(piece,piece.lx,piece.ly,.53,piece.angle);continue}
    const x=mix(piece.sx,piece.lx,easeOut(t)),bounce=t>.81?Math.sin((t-.81)/.19*Math.PI)*H*.025:0;
-   const y=mix(piece.sy,piece.ly,t)-Math.sin(t*Math.PI)*H*piece.arc-bounce;
+   const y=Math.min(piece.ly,mix(piece.sy,piece.ly,t*t)-Math.sin(t*Math.PI)*H*piece.arc-bounce);
    tileAt(piece,x,y,mix(1,.53,ease(t)),piece.angle*t+Math.sin(t*Math.PI)*piece.spin);
   }
   // A few bold motion streaks illustrate the impact; no strobe/flash.
@@ -118,16 +121,74 @@
    ctx.restore();
   }
  }
+ // A short physical entrance: two crew members pull a wooden sign in,
+ // then hammer its feet into the floor. The actual button travels with it.
+ const signDuration=2.45;
+ function resetSign(){
+  signElapsed=0;signLast=0;signInstalled=false;signCrew=[];
+  button.disabled=true;button.style.setProperty('--sign-shift','-110vw');button.style.setProperty('--sign-tilt','-7deg');button.dataset.installed='false';
+ }
  function rebuildButton(){
   const visible=state==='shattered'&&progress<.035&&!reduced.matches;
   button.hidden=!visible;
-  if(visible)canvas.hidden=false;
+  if(visible){canvas.hidden=false;if(!signInstalled)requestDraw();}
+  else if(!signInstalled)signLast=0;
+ }
+ function signPeople(){
+  if(signCrew.length)return signCrew;
+  const palette=['#f3e5ad','#74c0b2','#f4af70'];
+  signCrew=palette.map((shirt,i)=>({id:40+i,scale:W<701?1.12:1.65,shirt,skin:['#bc8d70','#e2b694','#946b53'][i],pants:'#252b28',hair:i,queue:[],gait:0,phoneBlend:0,sitBlend:0,actualSpeed:0,waveUntil:0}));
+  return signCrew;
+ }
+ function paintSign(t){
+  const pullEnd=1.27,hammerEnd=2.02;
+  const f=ease(clamp(t/pullEnd)),slide=-W*.9*(1-f);
+  const tap=t>=pullEnd&&t<hammerEnd?Math.sin((t-pullEnd)*Math.PI*8)**2:0;
+  const tilt=mix(-7,-2,f)+Math.sin(f*Math.PI*5)*(1-f)*1.8+tap*.85;
+  button.style.setProperty('--sign-shift',slide+'px');
+  button.style.setProperty('--sign-tilt',tilt+'deg');
+  button.style.setProperty('--sign-thump',(tap*2)+'px');
+  shadow=ctx.createRadialGradient(-3,1,0,-3,1,15);shadow.addColorStop(0,'#40372b33');shadow.addColorStop(1,'#40372b00');
+  world.clock=t;
+  const signWidth=button.offsetWidth;
+  const cx=W/2+slide,base=H-39,edge=cx+signWidth/2;
+  const crew=signPeople(),mobile=W<701;
+  if(t<pullEnd){
+   // The two forward workers physically pull the sign along the ground.
+   for(let i=0;i<2;i++){
+    const p=crew[i],x=edge+(mobile?13:22)+i*(mobile?20:29),y=base-i*6;
+    p.gait=1;p.phoneBlend=.88;p.actualSpeed=50;
+    if(i===0)line([[edge-6,H-70],[x+4,y-24*p.scale]],'#5c3a22',2);
+    person(p,{x,y,angle:0,cycle:t*3.6+i*.5});
+   }
+   const p=crew[2];p.gait=1;p.phoneBlend=1;p.actualSpeed=50;
+   person(p,{x:cx-signWidth/2-12,y:base,angle:0,cycle:t*3.6});
+  }else if(t<hammerEnd){
+   const phase=(t-pullEnd)/(hammerEnd-pullEnd);
+   for(let i=0;i<2;i++){
+    const p=crew[i],x=cx+(i?1:-1)*(signWidth/2+10),y=base;
+    p.gait=0;p.phoneBlend=.75;p.actualSpeed=0;
+    person(p,{x,y,angle:i?Math.PI:0,cycle:0});
+    // Swing an actual hammer around the worker's hand, with impact at the nail.
+    const a=-1.2+Math.sin(phase*Math.PI*6)*1.02,handX=x+(i?-8:8),handY=y-25*p.scale;
+    ctx.save();ctx.translate(handX,handY);ctx.rotate(a*(i?-1:1));
+    line([[0,0],[0,-18*p.scale]],'#82532c',3*p.scale);line([[-6*p.scale,-18*p.scale],[6*p.scale,-18*p.scale]],'#443f39',6*p.scale);line([[-5*p.scale,-20*p.scale],[5*p.scale,-20*p.scale]],'#e0c9ab',1.6*p.scale);ctx.restore();
+    if(tap>.85){ctx.save();ctx.globalAlpha=.8;for(let k=0;k<3;k++){const dx=(i?-1:1)*(5+k*4);line([[handX+dx,handY-12-k*3],[handX+dx*1.5,handY-17-k*4]],'#ffe9b0',2)}ctx.restore();}
+   }
+   const p=crew[2];p.gait=0;p.phoneBlend=0;p.actualSpeed=0;person(p,{x:cx-signWidth/2-35,y:base-6,angle:0,cycle:0});
+  }else{
+   const out=ease(clamp((t-hammerEnd)/(signDuration-hammerEnd)));
+   for(let i=0;i<3;i++){
+    const p=crew[i],side=i===1?1:-1,x=cx+side*(signWidth/2+12+i*13)+side*out*(W*.33+50),y=base+out*35;
+    p.gait=1;p.phoneBlend=0;p.actualSpeed=45;person(p,{x,y,angle:side>0?0:Math.PI,cycle:t*3.6+i*.3});
+   }
+  }
  }
  function fracture(){
   if(!ready||state!=='intact'||reduced.matches)return;
   if(!tiles.length&&!sample())return;
   clearTimeout(resetTimer);canvas.classList.remove('is-finishing');canvas.style.opacity='1';hero.classList.remove('name-just-restored');setState('shattered');hero.classList.remove('is-squashing');hero.style.setProperty('--squash-x','1');hero.style.setProperty('--squash-y','1');canvas.hidden=false;explosionStart=performance.now();
-  hero.dataset.rebuildProgress='0';hero.dataset.crewCount='0';rebuildButton();requestDraw();
+  hero.dataset.rebuildProgress='0';hero.dataset.crewCount='0';resetSign();rebuildButton();requestDraw();
  }
  // Work orders: reuse the original little people's appearance and articulated
  // walking cycle. Each crew member travels to a genuine cluster of rubble,
@@ -207,10 +268,17 @@
   frame=0;
   if(reduced.matches||document.hidden)return;
   // Away from the hero, freeze the repair timeline and avoid wasted rAF work.
-  if(progress>.57){buildLast=0;return;}
+  if(progress>.57&&!(state==='shattered'&&explosionStart)){buildLast=0;return;}
   if(state==='shattered'){
    const t=explosionStart?clamp((now-explosionStart)/980):1;
-   paintRubble(t);if(t<1)requestDraw();else explosionStart=0;
+   paintRubble(t);
+   if(t<1){requestDraw();return;}explosionStart=0;
+   if(progress<.035&&!signInstalled){
+    if(!signLast)signLast=now;signElapsed+=Math.min(.06,(now-signLast)/1000);signLast=now;
+    paintSign(signElapsed);
+    if(signElapsed>=signDuration){signInstalled=true;button.disabled=false;button.dataset.installed='true';button.style.setProperty('--sign-shift','0px');button.style.setProperty('--sign-tilt','-2deg');button.style.setProperty('--sign-thump','0px');paintRubble(1);}
+    else requestDraw();
+   }else signLast=0;
   }else if(state==='building'){
    if(!buildLast)buildLast=now;buildElapsed+=Math.min(.05,(now-buildLast)/1000);buildLast=now;
    paintBuild(buildElapsed);
@@ -231,12 +299,12 @@
   else if(state==='building'){if(progress<=.57)requestDraw();else buildLast=0;}
  }
  function build(){
-  if(state!=='shattered'||progress>.035||reduced.matches)return;
+  if(state!=='shattered'||progress>.035||reduced.matches||!signInstalled)return;
   if(!tiles.length&&!sample())return;
   clearTimeout(resetTimer);canvas.classList.remove('is-finishing');canvas.style.opacity='1';explosionStart=0;clear();paintRubble(1);prepareJobs();button.hidden=true;status.hidden=false;status.textContent='REBUILDING… 0%';setState('building');buildElapsed=0;buildLast=0;lastReport=-1;hero.dataset.rebuildProgress='0';requestDraw();
  }
  button.addEventListener('click',build);
- addEventListener('visibilitychange',()=>{if(document.hidden){if(frame)cancelAnimationFrame(frame);frame=0;buildLast=0;}else requestDraw()});
+ addEventListener('visibilitychange',()=>{if(document.hidden){if(frame)cancelAnimationFrame(frame);frame=0;buildLast=0;signLast=0;}else requestDraw()});
  let resizeTimer=0;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{
   if(!ready||reduced.matches)return;
   const wasBuilding=state==='building';if(!sample())return;
