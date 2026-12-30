@@ -56,6 +56,8 @@
   const svg=button.querySelector('svg'),r=svg.querySelector('.react')||svg,a=svg.querySelector('.aux');
   button.dataset.activated='true';clearTimeout(button._effectTimer);button._effectTimer=setTimeout(()=>delete button.dataset.activated,1100);
   if(reduce.matches)return;
+  button._squash?.cancel();
+  button._squash=button.animate([{scale:'1'},{scale:'1.14 .86'},{scale:'.93 1.09'},{scale:'1.035 .97'},{scale:'1'}],{duration:520,easing:'cubic-bezier(.22,.8,.35,1)',fill:'none'});
   const effect=effects[button.dataset.effect];if(effect)effect(r,a,svg);
   button.dataset.playCount=String(Number(button.dataset.playCount||0)+1);
  }

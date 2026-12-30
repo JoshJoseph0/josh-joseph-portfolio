@@ -17,14 +17,14 @@
  }
  function animate(now){
   raf=0;if(drag||wheelState)return;
-  const t=clamp((now-animStart)/animDuration,0,1),e=1-Math.pow(1-t,3.4);
+  const t=clamp((now-animStart)/animDuration,0,1),q=t-1,back=.68/Math.max(1,Math.abs(target-animFrom)),e=1+(back+1)*q*q*q+back*q*q;
   position=animFrom+(target-animFrom)*e;draw();
   if(t>=1){settled();return;}raf=requestAnimationFrame(animate);
  }
  function snap(where,speed=0){
   stop();target=clamp(Math.round(where),0,2);stage.dataset.settled='false';
   if(reduce.matches||Math.abs(target-position)<.0015){settled();return}
-  animFrom=position;animStart=performance.now();animDuration=clamp(320+Math.abs(target-position)*135,320,580);
+  animFrom=position;animStart=performance.now();animDuration=clamp(340+Math.abs(target-position)*145,340,650);
   raf=requestAnimationFrame(animate);
  }
  function resistance(p){if(p<0)return Math.max(-.12,p*.16);if(p>2)return Math.min(2.12,2+(p-2)*.16);return p}
