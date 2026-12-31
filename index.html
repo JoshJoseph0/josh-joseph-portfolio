@@ -605,17 +605,19 @@ body{font-family:Arial,sans-serif}
 #play .studio-experiments .experiment-link{display:flex;flex-direction:column;align-items:stretch;gap:0}
 #play .studio-experiments .experiment-art{margin:0 0 12px;overflow:hidden;min-height:0;flex:1}
 #play .studio-experiments .experiment-art>img{object-fit:contain;background:#fcfbf7}
-#play .studio-experiments .experiment-link h3{position:relative;margin:0 0 5px;padding-right:22px;font-size:clamp(19px,2vw,31px);line-height:1.04}
+#play .studio-experiments .experiment-link h3{position:relative;margin:0 0 5px;padding-right:22px;text-align:left;font-size:clamp(19px,2vw,31px);line-height:1.04}
 #play .studio-experiments .experiment-link h3 span{position:absolute;right:0;top:0}
 #play .studio-experiments .experiment-link p{font-size:clamp(12px,1.1vw,16px);margin:0;line-height:1.25}
 @media(min-width:1050px) and (min-height:520px){
  #play .studio-experiments{inset:20% 6% 17%;grid-template-columns:1.05fr 1fr 1fr;grid-template-rows:minmax(0,1fr);gap:4%}
- #play .studio-experiments .experiment-polaroid{height:100%;align-self:center;padding:clamp(12px,1.3vw,19px)}
- #play .studio-experiments .experiment-polaroid#camera-mirror{--r:-2.4deg;height:100%}
- #play .studio-experiments .experiment-polaroid#study-type-maker{--r:1.6deg;height:93%}
- #play .studio-experiments .experiment-polaroid#crft-1{--r:-.8deg;height:96%}
- #play .studio-experiments .experiment-art{height:auto;aspect-ratio:auto;min-height:0}
- #play .studio-experiments .experiment-art>img{height:100%;width:100%;object-fit:cover;object-position:center}
+ #play .studio-experiments .experiment-polaroid{height:auto;align-self:center;padding:clamp(12px,1.3vw,19px)}
+ #play .studio-experiments .experiment-polaroid#camera-mirror{--r:-2.4deg;height:auto;align-self:center}
+ #play .studio-experiments .experiment-polaroid#study-type-maker{--r:1.6deg;height:auto;align-self:center}
+ #play .studio-experiments .experiment-polaroid#crft-1{--r:-.8deg;height:auto;align-self:center}
+ #play .studio-experiments .experiment-link{height:auto}
+ #play .studio-experiments .experiment-art{flex:none;height:auto;aspect-ratio:360/230;min-height:0}
+ #play .studio-experiments .experiment-art>img{height:100%;width:100%;object-fit:contain;object-position:center}
+ #play .archive-link{font-size:clamp(14px,1.1vw,17px);padding:10px 13px;bottom:6%;left:7%}
 }
 @media(max-width:1049px),(max-height:519px){
  #play .studio-experiments .experiment-art{aspect-ratio:1.45;flex:none;height:auto}
