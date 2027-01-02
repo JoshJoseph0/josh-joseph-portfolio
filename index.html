@@ -635,6 +635,37 @@ body{font-family:Arial,sans-serif}
 .board .board-reset{color:#e8ded0}
 .board .board-reset:focus-visible,.boards:focus-visible{outline-color:#f4e7ce}
 </style>
+<style id="brushed-metal-pins-v1">
+/* Compact, round antiqued-metal drawing pins. Keep the original 44px
+   drag targets, keyboard controls and 3D pin extraction/impact animation. */
+.board .pushpin > .pin-model{
+  filter:drop-shadow(1px 2px 1.5px #0009);
+  --pin-light:#d8d2c5;--pin-mid:#858078;--pin-dark:#383733;
+}
+.board .pushpin > .pin-model .pin-cap{
+  left:2px;top:9px;width:17px;height:17px;border-radius:50%;
+  border:1px solid #706c62;
+  background:radial-gradient(circle at 32% 26%,#a6a196 0%,#77736c 42%,#47453f 78%,#2d2c29 100%);
+  box-shadow:inset 1px 1px 0 #ded8cc,inset -1px -1px 1px #a29b8e70,0 1px 1px #0009;
+  transform:translateZ(3px);
+}
+.board .pushpin > .pin-model .pin-stem{
+  left:8px;top:22px;width:5px;height:5px;border-radius:1px 1px 50% 50%;
+  background:linear-gradient(90deg,#3a3935,#d5d2c8 48%,#56544e);
+  transform:translateZ(1px);opacity:0;
+}
+.board .pushpin > .pin-model .pin-shaft{
+  left:9px;top:23px;width:2.5px;height:12px;
+  background:linear-gradient(90deg,#5a5751,#e2dfd5,#77736b);
+}
+.board .paper-item.is-dragging .pushpin > .pin-model{
+  filter:drop-shadow(4px 7px 3px #0007);
+}
+.board .paper-item.is-dragging .pin-model .pin-stem{opacity:1}
+.board .paper-item.is-repinning .pin-model .pin-stem{animation:shaft-in 420ms ease both}
+.board .pushpin:focus-visible{outline:2px solid #f8e8c8;outline-offset:1px;background:#ffffff18}
+@media(prefers-reduced-motion:reduce){.board .paper-item.is-repinning .pin-model .pin-stem{animation:none}}
+</style>
 </head>
 <body>
 <div class="wall" aria-hidden="true"></div>
