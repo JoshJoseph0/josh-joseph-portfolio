@@ -6,28 +6,28 @@
 <meta name="description" content="Josh Joseph — UX/UI and brand designer based in London and Bath. Websites, apps, brands and creative experiments.">
 
 <title>Josh Joseph | Portfolio</title>
-<link rel="preload" as="image" href="assets/board.webp">
-<link rel="preload" as="image" href="assets/wall.webp">
+<link rel="preload" as="image" href="assets/graphite-board.webp">
+<link rel="preload" as="image" href="assets/concrete-wall.webp">
 <link rel="stylesheet" href="curtain-studio.css?v=board1">
 <link rel="stylesheet" href="living-studio.css?v=board1">
 <link rel="stylesheet" href="orange-studio.css?v=board1">
 <link rel="stylesheet" href="scrapbook.css?v=board1">
 <style>
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;overflow:hidden;background:#9f7b58}
+html,body{height:100%;margin:0;overflow:hidden;background:#30302f}
 body{font-family:Arial,sans-serif}
-.wall{position:fixed;inset:0;background:#a68665 url(assets/wall.webp) center/100% 100% no-repeat;pointer-events:none}
+.wall{position:fixed;inset:0;background:#30302f url(assets/concrete-wall.webp) center/1000px 150px repeat;pointer-events:none}
 .boards{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;outline:none}
 .boards:active,.boards[data-dragging=true]{cursor:grabbing}
 .boards:focus-visible{outline:2px dashed #fff4cf;outline-offset:-5px}
 .slot{position:absolute;inset:0;display:grid;place-items:center;will-change:transform;pointer-events:none}
 .board{position:relative;width:91.8vw;height:86.6dvh;filter:drop-shadow(3px 10px 8px #3b211d70);display:grid;place-items:center;isolation:isolate}
-.board::before{content:"";position:absolute;inset:0;border:clamp(12px,1.45vw,26px) solid transparent;border-image:url(assets/board.webp) 26 fill stretch;z-index:-1}
+.board::before{content:"";position:absolute;inset:0;border:clamp(12px,1.45vw,26px) solid transparent;border-image:url(assets/graphite-board.webp) 13 fill stretch;z-index:-1}
 .board-number{font:700 clamp(64px,13vw,162px)/1 Arial,Helvetica,sans-serif;color:#291a10;letter-spacing:-.045em;text-shadow:0 1px 0 #ffda9e55}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(orientation:portrait){
  .board{width:91.8vw;height:86.6dvh;filter:drop-shadow(2px 8px 5px #3b211d70)}
- .board::before{background:none;border:clamp(12px,2.15vw,24px) solid transparent;border-image:url(assets/board.webp) 26 fill stretch}
+ .board::before{background:none;border:clamp(12px,2.15vw,24px) solid transparent;border-image:url(assets/graphite-board.webp) 13 fill stretch}
  .board-number{font-size:clamp(64px,25vw,145px)}
 }
 @media(prefers-reduced-motion:reduce){.slot{will-change:auto}}
@@ -628,7 +628,14 @@ body{font-family:Arial,sans-serif}
  #play .studio-experiments .experiment-polaroid{max-width:330px;justify-self:center}
  #play .studio-experiments .experiment-link h3{font-size:19px}
 }
-</style></head>
+</style><style id="graphite-background-theme">
+/* Only the presentation behind the existing interactive boards changes. */
+.board::before{filter:drop-shadow(3px 9px 9px #0008)}
+#work .cork-title h2,#play .cork-title h2{color:#e8ded0;-webkit-text-fill-color:currentColor;text-shadow:none}
+.board .board-reset{color:#e8ded0}
+.board .board-reset:focus-visible,.boards:focus-visible{outline-color:#f4e7ce}
+</style>
+</head>
 <body>
 <div class="wall" aria-hidden="true"></div>
 <main class="boards" id="boards" tabindex="0" role="region" aria-label="Three corkboards" aria-describedby="instructions">
